@@ -67,10 +67,9 @@ export const TransactionList: React.FC<TransactionListProps> = ({
       if (sortBy === 'highest') {
         return b.amount - a.amount;
       }
-      const dateA = new Date(a.date).getTime();
-      const dateB = new Date(b.date).getTime();
-      if (!isNaN(dateA) && !isNaN(dateB) && dateB !== dateA) {
-        return sortBy === 'oldest' ? dateA - dateB : dateB - dateA;
+      const dateCmp = (a.date || '').localeCompare(b.date || '');
+      if (dateCmp !== 0) {
+        return sortBy === 'oldest' ? dateCmp : -dateCmp;
       }
       return sortBy === 'oldest'
         ? (a.createdAt || 0) - (b.createdAt || 0)
