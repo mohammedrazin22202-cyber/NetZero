@@ -57,8 +57,12 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {state.friends.map((friend) => {
           const isActive = friend.id === state.selectedFriendId;
-          const txs = state.friendTransactions[friend.id] || [];
-          const balance = calculateBalance(txs, state.currentUser.id, friend.id);
+          const txs = isActive ? state.transactions : (state.friendTransactions[friend.id] || []);
+          const isViewingAsFriend = state.activeUserId === friend.id;
+          const partnerName = isViewingAsFriend ? state.currentUser.name : friend.name;
+          const balance = isViewingAsFriend
+            ? calculateBalance(txs, friend.id, state.currentUser.id)
+            : calculateBalance(txs, state.currentUser.id, friend.id);
           const isZero = Math.abs(balance.netBalance) < 0.005;
           const isPositive = balance.netBalance > 0.005;
 
@@ -112,7 +116,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
               <div className="p-3.5 rounded-2xl bg-purple-50/60 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-500/20 mb-4 flex items-center justify-between">
                 <div>
                   <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium block">
-                    {isZero ? 'Status' : isPositive ? `${friend.name} Owes You` : 'You Owe'}
+                    {isZero ? 'Status' : isPositive ? `${partnerName} Owes You` : 'You Owe'}
                   </span>
                   <span
                     className={`text-xl font-extrabold tracking-tight ${
