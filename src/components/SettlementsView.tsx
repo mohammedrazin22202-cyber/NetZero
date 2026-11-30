@@ -1,7 +1,7 @@
 import React from 'react';
 import { CheckCircle2, Share2, Sparkles, Trash2 } from 'lucide-react';
 import { AppState, Transaction } from '../types';
-import { calculateBalance, formatMoney } from '../utils/formatters';
+import { calculateBalance, formatDate, formatMoney } from '../utils/formatters';
 
 interface SettlementsViewProps {
   state: AppState;
@@ -32,8 +32,10 @@ export const SettlementsView: React.FC<SettlementsViewProps> = ({
   const isZero = Math.abs(netBalance) < 0.005;
   const isPositive = netBalance > 0.005;
 
-  // Filter only settlement transactions
-  const settlements = state.transactions.filter((t) => t.isSettlement);
+  // Filter all settlement transactions
+  const settlements = state.transactions.filter(
+    (t) => t.isSettlement || t.category === 'settlement' || t.type === 'settlement'
+  );
 
   return (
     <div className="w-full max-w-4xl mx-auto py-4 animate-fadeIn select-none text-slate-900 dark:text-white">
@@ -142,7 +144,7 @@ export const SettlementsView: React.FC<SettlementsViewProps> = ({
         {settlements.length > 0 ? (
           <div className="space-y-2.5">
             {settlements.map((tx) => {
-              const isPayerYou = tx.paidBy === state.currentUser.id;
+              const isPayerYou = tx.paidBy === activeUser.id;
               const payerName = isPayerYou ? 'You' : friend.name;
               const recipientName = isPayerYou ? friend.name : 'You';
 
@@ -157,10 +159,25 @@ export const SettlementsView: React.FC<SettlementsViewProps> = ({
                       <CheckCircle2 className="w-5 h-5 stroke-[2.5]" />
                     </div>
                     <div className="flex flex-col min-w-0">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-sm font-bold truncate group-hover:text-emerald-500 transition-colors">
                           {tx.title || 'Settled Balance'}
                         </span>
+                        {tx.approvalStatus === 'pending_approval' && (
+                          <span className="px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[10px] font-bold border border-amber-500/30 shrink-0">
+                            Pending
+                          </span>
+                        )}
+                        {tx.approvalStatus === 'on_hold' && (
+                          <span className="px-1.5 py-0.5 rounded-md bg-orange-500/20 text-orange-700 dark:text-orange-300 text-[10px] font-bold border border-orange-500/30 shrink-0">
+                            On Hold
+                          </span>
+                        )}
+                        {tx.approvalStatus === 'rejected' && (
+                          <span className="px-1.5 py-0.5 rounded-md bg-rose-500/20 text-rose-600 dark:text-rose-400 text-[10px] font-bold border border-rose-500/30 shrink-0">
+                            Rejected
+                          </span>
+                        )}
                         {tx.deletionStatus === 'pending_deletion' && (
                           <span className="px-1.5 py-0.5 rounded-md bg-rose-500/20 text-rose-600 dark:text-rose-400 text-[10px] font-bold border border-rose-500/30 shrink-0">
                             Deletion Pending
@@ -175,7 +192,7 @@ export const SettlementsView: React.FC<SettlementsViewProps> = ({
 
                   <div className="flex items-center gap-3 sm:gap-4 shrink-0">
                     <span className="text-xs text-slate-500 dark:text-slate-400">
-                      {tx.date}
+                      {formatDate(tx.date)}
                     </span>
                     <span className="text-base font-extrabold text-emerald-600 dark:text-emerald-400">
                       {formatMoney(tx.amount, state.currency)}
