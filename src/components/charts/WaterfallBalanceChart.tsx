@@ -18,8 +18,6 @@ export const WaterfallBalanceChart: React.FC<WaterfallBalanceChartProps> = ({
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
   const steps = useMemo(() => {
-    let paidByYou = 0;
-    let paidByFriend = 0;
     let settlementsPaidByYou = 0;
     let settlementsPaidByFriend = 0;
     let totalSharedLent = 0;
@@ -34,16 +32,16 @@ export const WaterfallBalanceChart: React.FC<WaterfallBalanceChartProps> = ({
         }
       } else {
         if (tx.paidBy === activeUser.id) {
-          paidByYou += tx.amount;
           totalSharedLent += tx.payerOwedAmount;
         } else {
-          paidByFriend += tx.amount;
           totalSharedBorrowed += tx.payerOwedAmount;
         }
       }
     });
 
-    const netOwed = totalSharedLent - totalSharedBorrowed - (settlementsPaidByFriend - settlementsPaidByYou);
+    const settledNet = settlementsPaidByYou - settlementsPaidByFriend;
+    const afterExpenses = totalSharedLent - totalSharedBorrowed;
+    const netOwed = afterExpenses + settledNet;
 
     return [
       {
@@ -55,28 +53,28 @@ export const WaterfallBalanceChart: React.FC<WaterfallBalanceChartProps> = ({
         desc: 'Initial baseline balance',
       },
       {
-        name: 'You Paid',
-        change: paidByYou,
+        name: 'You Lent',
+        change: totalSharedLent,
         start: 0,
-        end: paidByYou,
+        end: totalSharedLent,
         type: 'positive',
-        desc: `Total upfront expenses paid by ${activeUser.name.split(' ')[0]}`,
+        desc: `Owed to ${activeUser.name.split(' ')[0]} from expenses paid`,
       },
       {
-        name: 'Friend Paid',
-        change: -paidByFriend,
-        start: paidByYou,
-        end: paidByYou - paidByFriend,
+        name: 'Borrowed',
+        change: -totalSharedBorrowed,
+        start: totalSharedLent,
+        end: afterExpenses,
         type: 'negative',
-        desc: `Total upfront expenses paid by ${friend.name.split(' ')[0]}`,
+        desc: `Owed to ${friend.name.split(' ')[0]} from expenses paid`,
       },
       {
         name: 'Settled',
-        change: settlementsPaidByFriend - settlementsPaidByYou,
-        start: paidByYou - paidByFriend,
-        end: (paidByYou - paidByFriend) + (settlementsPaidByFriend - settlementsPaidByYou),
-        type: (settlementsPaidByFriend - settlementsPaidByYou) >= 0 ? 'positive' : 'negative',
-        desc: 'Reimbursements and settlement payments cleared',
+        change: settledNet,
+        start: afterExpenses,
+        end: netOwed,
+        type: settledNet >= 0 ? 'positive' : 'negative',
+        desc: 'Net effect of settlement payments cleared',
       },
       {
         name: 'Net Balance',
@@ -216,8 +214,8 @@ export const WaterfallBalanceChart: React.FC<WaterfallBalanceChartProps> = ({
                   }`}
                 >
                   {st.type === 'base'
-                    ? '$0'
-                    : (st.change > 0 ? '+' : '') + formatMoney(st.change, currency)}
+                    ? `${currency.symbol}0`
+                    : (st.change > 0 ? '+' : st.change < 0 ? '-' : '') + formatMoney(Math.abs(st.change), currency)}
                 </text>
 
                 {/* Step label on X-axis */}

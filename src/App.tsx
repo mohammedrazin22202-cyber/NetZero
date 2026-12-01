@@ -80,7 +80,10 @@ export function App() {
   const [isProOpen, setIsProOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [isAddFriendOpen, setIsAddFriendOpen] = useState(false);
-  const [selectedPeriod, setSelectedPeriod] = useState<string>('This Month');
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+  const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<Category | 'all'>('all');
+  const [selectedPeriod, setSelectedPeriod] = useState<string>('All Time');
+  const notificationAnchorRef = useRef<HTMLDivElement>(null);
   const [acknowledgedNotifications, setAcknowledgedNotifications] = useState<string[]>(() => {
     try {
       const stored = localStorage.getItem('netzero_acknowledged_notifications');
@@ -997,7 +1000,7 @@ export function App() {
         : expense.amount;
 
     const beneficiaryId =
-      expense.paidBy === state.currentUser.id ? state.user2.id : state.currentUser.id;
+      expense.paidBy === activeUser.id ? activePartner.id : activeUser.id;
 
     const newTx: Transaction = {
       id: 'tx_rec_' + Date.now(),
@@ -1113,7 +1116,7 @@ export function App() {
       // Global search focus: Ctrl+K or Cmd+K
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        const searchInput = document.querySelector('input[type="text"]') as HTMLInputElement;
+        const searchInput = document.getElementById('topbar-global-search') as HTMLInputElement | null;
         if (searchInput) searchInput.focus();
         return;
       }
@@ -1128,6 +1131,7 @@ export function App() {
         }
         setIsAddOpen(false);
         setIsSettleOpen(false);
+        setIsShareOpen(false);
         setIsSettingsOpen(false);
         setIsShortcutsOpen(false);
         setIsProOpen(false);
@@ -1135,6 +1139,7 @@ export function App() {
         setIsRecurringOpen(false);
         setIsBalanceInfoOpen(false);
         setIsNotificationsOpen(false);
+        setIsMobileSidebarOpen(false);
         return;
       }
 
@@ -1171,35 +1176,73 @@ export function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [state.shortcuts, state.transactions, state.user1.id, state.user2.id]);
 
-  // Balance calculations (Dynamic based on current transactions and active user perspective)
+  // Period-filtered transactions driven by GreetingRow selector
+  const periodTransactions = useMemo(() => {
+    if (selectedPeriod === 'All Time') return state.transactions;
+
+    const now = new Date();
+    const curYear = now.getFullYear();
+    const curMonth = now.getMonth();
+
+    return state.transactions.filter((tx) => {
+      if (!tx.date) return false;
+      const parts = tx.date.split('-').map((n) => parseInt(n, 10));
+      if (parts.length < 3 || parts.some(isNaN)) return false;
+      const [y, m] = parts;
+
+      if (selectedPeriod === 'This Month') {
+        return y === curYear && m - 1 === curMonth;
+      }
+      if (selectedPeriod === 'Last Month') {
+        const prev = new Date(curYear, curMonth - 1, 1);
+        return y === prev.getFullYear() && m - 1 === prev.getMonth();
+      }
+      if (selectedPeriod === 'This Year') {
+        return y === curYear;
+      }
+      if (selectedPeriod === 'Last 30 Days') {
+        const thresholdDate = new Date();
+        thresholdDate.setDate(thresholdDate.getDate() - 30);
+        return tx.date >= getLocalDateString(thresholdDate);
+      }
+      return true;
+    });
+  }, [state.transactions, selectedPeriod]);
+
+  // Balance calculations (All-time for overall friend status, period-scoped for dashboard KPIs)
   const balanceSummary = useMemo(() => {
     return calculateBalance(state.transactions, activeUser.id, activePartner.id);
   }, [state.transactions, activeUser.id, activePartner.id]);
 
-  const displayNetBalance = balanceSummary.netBalance;
-  const displayLent = balanceSummary.owedToActiveUser;
-  const displayBorrowed = balanceSummary.owedByActiveUser;
-  const displaySettled = balanceSummary.settledTotal;
-  const displayTxCount = state.transactions.length;
+  const periodBalanceSummary = useMemo(() => {
+    return calculateBalance(periodTransactions, activeUser.id, activePartner.id);
+  }, [periodTransactions, activeUser.id, activePartner.id]);
+
+  const displayNetBalance = periodBalanceSummary.netBalance;
+  const displayLent = periodBalanceSummary.owedToActiveUser;
+  const displayBorrowed = periodBalanceSummary.owedByActiveUser;
+  const displaySettled = periodBalanceSummary.settledTotal;
+  const displayTxCount = periodTransactions.length;
 
   const currentUserName = activeUser?.name || 'MegaTron';
 
-  // Filtered transactions for search query
+  // Filtered transactions for search query & selected period
   const filteredTransactions = useMemo(() => {
-    if (!searchQuery.trim()) return state.transactions;
+    if (!searchQuery.trim()) return periodTransactions;
     const q = searchQuery.toLowerCase();
-    return state.transactions.filter(
+    return periodTransactions.filter(
       (tx) =>
         tx.title.toLowerCase().includes(q) ||
         tx.category.toLowerCase().includes(q) ||
-        (tx.note && tx.note.toLowerCase().includes(q))
+        (tx.note && tx.note.toLowerCase().includes(q)) ||
+        tx.amount.toString().includes(q)
     );
-  }, [state.transactions, searchQuery]);
+  }, [periodTransactions, searchQuery]);
 
   // Dynamic Category breakdown & spend metrics for SpendingOverviewCard
   const { totalSpent, userSpent, totalShared, categoryStats, userCategoryStats } = useMemo(() => {
     // Filter out settlements, cash loans, and unapproved transactions
-    const validExpenseTxs = state.transactions.filter((t) => {
+    const validExpenseTxs = periodTransactions.filter((t) => {
       if (t.isSettlement || t.category === 'settlement' || t.type === 'settlement') return false;
       if (t.isLoan || t.category === 'loan' || t.type === 'loan') return false;
       if (
@@ -1258,11 +1301,25 @@ export function App() {
         .filter((item) => item.amount > 0)
         .sort((a, b) => b.amount - a.amount);
 
-      return sorted.slice(0, 3).map((item, idx) => {
+      const topEntries = sorted.slice(0, 3);
+      const restAmount = sorted.slice(3).reduce((acc, item) => acc + item.amount, 0);
+      const combined =
+        restAmount > 0.01 && total > 0
+          ? [
+              ...topEntries,
+              {
+                category: 'other' as Category,
+                amount: restAmount,
+                percentage: Math.max(1, 100 - topEntries.reduce((s, e) => s + e.percentage, 0)),
+              },
+            ]
+          : topEntries;
+
+      return combined.map((item, idx) => {
         const catMeta = CATEGORIES[item.category];
         const palette = neonPalette[idx % neonPalette.length];
         return {
-          name: catMeta ? catMeta.label : item.category,
+          name: item.category === 'other' && restAmount > 0.01 ? 'Other' : (catMeta ? catMeta.label : item.category),
           amount: Math.round(item.amount * 100) / 100,
           percentage: item.percentage,
           color: palette.color,
@@ -1278,10 +1335,10 @@ export function App() {
       userCategoryStats: buildStats(userCategoryMap, totalUserAmount),
       categoryStats: buildStats(sharedCategoryMap, totalSharedAmount),
     };
-  }, [state.transactions, activeUser.id, activePartner.id]);
+  }, [periodTransactions, activeUser.id, activePartner.id]);
 
   // Dynamic This Month vs Last Month for ThisMonthCard
-  const { thisMonthSpend, lastMonthSpend, momPercentChange } = useMemo(() => {
+  const { thisMonthSpend, lastMonthSpend, momPercentChange, isMomIncrease } = useMemo(() => {
     const validExpenseTxs = state.transactions.filter((t) => {
       if (t.isSettlement || t.category === 'settlement' || t.type === 'settlement') return false;
       if (t.isLoan || t.category === 'loan' || t.type === 'loan') return false;
@@ -1339,6 +1396,7 @@ export function App() {
       thisMonthSpend: Math.round(currentSpend * 100) / 100,
       lastMonthSpend: Math.round(prevSpend * 100) / 100,
       momPercentChange: Math.abs(change),
+      isMomIncrease: change >= 0,
     };
   }, [state.transactions, activeUser.id, activePartner.id]);
 
@@ -1371,10 +1429,13 @@ export function App() {
             setSettingsSection('profiles');
             setIsSettingsOpen(true);
           } else {
+            if (nav === 'categories') setSelectedCategoryFilter('all');
             setActiveNav(nav);
           }
         }}
         onOpenUpgrade={() => setIsProOpen(true)}
+        isMobileOpen={isMobileSidebarOpen}
+        onCloseMobile={() => setIsMobileSidebarOpen(false)}
       />
 
       {/* Main App Workspace (Right of Sidebar) */}
@@ -1395,21 +1456,24 @@ export function App() {
             setSettingsSection('security');
             setIsSettingsOpen(true);
           }}
+          onOpenMobileMenu={() => setIsMobileSidebarOpen(true)}
+          notificationAnchorRef={notificationAnchorRef}
+          notificationsPopover={
+            <NotificationPopover
+              isOpen={isNotificationsOpen}
+              onClose={() => setIsNotificationsOpen(false)}
+              anchorRef={notificationAnchorRef}
+              transactions={state.transactions}
+              activeFriend={activePartner}
+              currency={state.currency}
+              acknowledgedIds={acknowledgedNotifications}
+              onAcknowledge={handleAcknowledgeNotification}
+              onAcknowledgeAll={handleAcknowledgeAllNotifications}
+            />
+          }
           theme={state.theme}
           dbStatus={dbStatus}
           hasUnreadNotifications={state.transactions.some((t) => !acknowledgedNotifications.includes(t.id))}
-        />
-
-        {/* Notifications Popover Dropdown */}
-        <NotificationPopover
-          isOpen={isNotificationsOpen}
-          onClose={() => setIsNotificationsOpen(false)}
-          transactions={state.transactions}
-          activeFriend={activePartner}
-          currency={state.currency}
-          acknowledgedIds={acknowledgedNotifications}
-          onAcknowledge={handleAcknowledgeNotification}
-          onAcknowledgeAll={handleAcknowledgeAllNotifications}
         />
 
         {/* Approval Requests & 72-Hour Hold Dispute Banner */}
@@ -1441,7 +1505,7 @@ export function App() {
               {/* Left/Center Main Column */}
               <div className="lg:col-span-8 flex flex-col gap-4">
                 {/* Row 1: Net Balance Card + 2x2 Stat Cards Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-stretch h-[195px]">
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-stretch md:h-[195px]">
                   {/* Net Balance Card */}
                   <div className="md:col-span-7 flex flex-col h-full">
                     <NetBalanceHero
@@ -1505,7 +1569,11 @@ export function App() {
                   categories={categoryStats}
                   userCategories={userCategoryStats}
                   sharedCategories={categoryStats}
-                  onCategoryClick={() => setActiveNav('categories')}
+                  onCategoryClick={(catName) => {
+                    const matched = Object.values(CATEGORIES).find((c) => c.label === catName);
+                    setSelectedCategoryFilter(matched ? matched.id : 'all');
+                    setActiveNav('categories');
+                  }}
                 />
 
                 {/* This Month Comparison Card */}
@@ -1513,6 +1581,7 @@ export function App() {
                   lastMonthSpent={lastMonthSpend}
                   thisMonthSpent={thisMonthSpend}
                   percentChange={momPercentChange}
+                  isIncrease={isMomIncrease}
                   currency={state.currency}
                   onClick={() => setActiveNav('analytics')}
                 />
@@ -1521,8 +1590,8 @@ export function App() {
                 <FriendsCard
                   friend={activePartner}
                   friendCount={state.friends.length || 1}
-                  transactionCount={displayTxCount}
-                  netBalance={displayNetBalance}
+                  transactionCount={state.transactions.length}
+                  netBalance={balanceSummary.netBalance}
                   currency={state.currency}
                   onViewAll={() => setActiveNav('friends')}
                   onSelectFriend={(id) => handleSelectFriend(id)}
@@ -1557,6 +1626,7 @@ export function App() {
             </div>
             <TransactionList
               state={state}
+              externalSearchQuery={searchQuery}
               onEdit={(tx) => {
                 setEditingTransaction(tx);
                 setIsAddOpen(true);
@@ -1586,6 +1656,7 @@ export function App() {
           /* Full Friends Management View */
           <FriendsView
             state={state}
+            searchQuery={searchQuery}
             onSelectFriend={handleSelectFriend}
             onAddFriend={() => setIsAddFriendOpen(true)}
             onDeleteFriend={handleDeleteFriend}
@@ -1620,6 +1691,7 @@ export function App() {
           /* Full Categories Breakdown View */
           <CategoriesView
             state={state}
+            initialCategory={selectedCategoryFilter}
             onBackToDashboard={() => setActiveNav('dashboard')}
             onSelectTransaction={(tx) => {
               setEditingTransaction(tx);
@@ -1672,10 +1744,10 @@ export function App() {
       <BalanceInfoModal
         isOpen={isBalanceInfoOpen}
         onClose={() => setIsBalanceInfoOpen(false)}
-        netBalance={displayNetBalance}
-        totalLent={displayLent}
-        totalBorrowed={displayBorrowed}
-        settledTotal={displaySettled}
+        netBalance={balanceSummary.netBalance}
+        totalLent={balanceSummary.owedToActiveUser}
+        totalBorrowed={balanceSummary.owedByActiveUser}
+        settledTotal={balanceSummary.settledTotal}
         currency={state.currency}
         activeUser={activeUser}
         friend={activePartner}

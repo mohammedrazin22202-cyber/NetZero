@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Filter, Trash2, PieChart as PieChartIcon, RotateCcw } from 'lucide-react';
 import { AppState, Category, Transaction } from '../types';
 import { CATEGORIES } from '../utils/categories';
@@ -7,6 +7,7 @@ import { triggerHaptic } from '../utils/haptics';
 
 interface CategoriesViewProps {
   state: AppState;
+  initialCategory?: Category | 'all';
   onSelectTransaction?: (tx: Transaction) => void;
   onDeleteTransaction?: (id: string) => void;
   onBackToDashboard: () => void;
@@ -28,13 +29,18 @@ const CATEGORY_HEX_COLORS: Record<string, string> = {
 
 export const CategoriesView: React.FC<CategoriesViewProps> = ({
   state,
+  initialCategory = 'all',
   onSelectTransaction,
   onDeleteTransaction,
   onBackToDashboard,
   onAddNewExpense,
 }) => {
-  const [selectedCat, setSelectedCat] = useState<Category | 'all'>('all');
+  const [selectedCat, setSelectedCat] = useState<Category | 'all'>(initialCategory);
   const [hoveredCat, setHoveredCat] = useState<Category | null>(null);
+
+  useEffect(() => {
+    setSelectedCat(initialCategory);
+  }, [initialCategory]);
 
   // Exclude settlements, loans, and unapproved transactions for spending metrics
   const expenseTxs = state.transactions.filter((t) => {
@@ -288,10 +294,10 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                       onMouseLeave={() => setHoveredCat(null)}
                       className={`p-3 rounded-2xl border transition-all cursor-pointer flex items-center justify-between ${
                         isSelected
-                          ? 'bg-cyan-500/15 border-cyan-400 text-cyan-400 ring-2 ring-cyan-500/30 shadow-md shadow-cyan-500/10'
+                          ? 'bg-cyan-500/15 border-cyan-400 text-[#0284c7] dark:text-cyan-400 ring-2 ring-cyan-500/30 shadow-md shadow-cyan-500/10'
                           : isHovered
-                          ? 'bg-white/10 dark:bg-slate-800/80 border-purple-400/50 shadow-sm'
-                          : 'bg-white/5 dark:bg-slate-950/40 border-purple-200/40 dark:border-purple-500/20 hover:bg-white/10 dark:hover:bg-slate-800/50'
+                          ? 'bg-purple-100/70 dark:bg-slate-800/80 border-purple-400/50 shadow-sm'
+                          : 'bg-purple-50/70 dark:bg-slate-950/40 border-purple-200/60 dark:border-purple-500/20 hover:bg-purple-100/60 dark:hover:bg-slate-800/50'
                       }`}
                     >
                       <div className="flex items-center gap-3">

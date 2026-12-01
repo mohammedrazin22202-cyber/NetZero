@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AppState, RecurringExpense, Category, SplitType } from '../types';
 import { CATEGORIES } from '../utils/categories';
 import { formatMoney } from '../utils/formatters';
@@ -22,17 +22,30 @@ export const RecurringExpensesModal: React.FC<RecurringExpensesModalProps> = ({
   onDeleteRecurring,
   onLogRecurring,
 }) => {
+  const activeUser = state.activeUserId === state.user1.id ? state.user1 : state.user2;
+  const activePartner = state.activeUserId === state.user1.id ? state.user2 : state.user1;
+
   const [isAdding, setIsAdding] = useState(false);
   const [title, setTitle] = useState('');
   const [amountStr, setAmountStr] = useState('');
   const [category, setCategory] = useState<Category>('rent');
   const [dayOfMonth, setDayOfMonth] = useState<number>(1);
-  const [paidBy, setPaidBy] = useState(state.currentUser.id);
+  const [paidBy, setPaidBy] = useState(activeUser.id);
   const [splitType, setSplitType] = useState<SplitType>('equal_split');
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setPaidBy(activeUser.id);
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose, activeUser.id]);
 
   if (!isOpen) return null;
 
-  const currentFriend = state.user2;
+  const currentFriend = activePartner;
   const currentMonthKey = new Date().toISOString().slice(0, 7); // "YYYY-MM"
 
   const friendRecurring = state.recurringExpenses.filter(
@@ -44,12 +57,19 @@ export const RecurringExpensesModal: React.FC<RecurringExpensesModalProps> = ({
     const amount = parseFloat(amountStr);
     if (!title.trim() || isNaN(amount) || amount <= 0) return;
 
+    const resolvedSplit: SplitType =
+      splitType === 'equal_split'
+        ? 'equal_split'
+        : paidBy === activeUser.id
+        ? 'you_paid_full'
+        : 'friend_paid_full';
+
     onAddRecurring({
       friendId: state.selectedFriendId,
       title: title.trim(),
       amount: Math.round(amount * 100) / 100,
       paidBy,
-      splitType,
+      splitType: resolvedSplit,
       category,
       dayOfMonth,
     });
@@ -184,7 +204,7 @@ export const RecurringExpensesModal: React.FC<RecurringExpensesModalProps> = ({
                     onChange={(e) => setPaidBy(e.target.value)}
                     className="w-full px-2 py-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
                   >
-                    <option value={state.currentUser.id}>You ({state.currentUser.name.split(' ')[0]})</option>
+                    <option value={activeUser.id}>You ({activeUser.name.split(' ')[0]})</option>
                     <option value={currentFriend.id}>{currentFriend.name.split(' ')[0]}</option>
                   </select>
                 </div>
@@ -242,7 +262,7 @@ export const RecurringExpensesModal: React.FC<RecurringExpensesModalProps> = ({
                       <div>
                         <h4 className="text-xs font-bold text-slate-900 dark:text-white">{item.title}</h4>
                         <p className="text-[10px] text-slate-500 dark:text-slate-400">
-                          Due on day {item.dayOfMonth} • {item.paidBy === state.currentUser.id ? 'You pay' : `${currentFriend.name.split(' ')[0]} pays`} • {item.splitType === 'equal_split' ? 'Split 50/50' : '100% full'}
+                          Due on day {item.dayOfMonth} • {item.paidBy === activeUser.id ? 'You pay' : `${currentFriend.name.split(' ')[0]} pays`} • {item.splitType === 'equal_split' ? 'Split 50/50' : '100% full'}
                         </p>
                       </div>
                     </div>

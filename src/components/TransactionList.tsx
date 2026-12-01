@@ -6,6 +6,7 @@ import { Search, Edit2, Trash2, ArrowUpRight, ArrowDownLeft, CheckCircle2, X, Ca
 
 interface TransactionListProps {
   state: AppState;
+  externalSearchQuery?: string;
   onEdit: (tx: Transaction) => void;
   onDelete: (id: string) => void;
   onAddNew: () => void;
@@ -13,15 +14,20 @@ interface TransactionListProps {
 
 export const TransactionList: React.FC<TransactionListProps> = ({
   state,
+  externalSearchQuery = '',
   onEdit,
   onDelete,
   onAddNew,
 }) => {
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(externalSearchQuery);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [filterPayer, setFilterPayer] = useState<'all' | 'me' | 'friend' | 'loans'>('all');
   const [sortBy, setSortBy] = useState<'newest' | 'oldest' | 'highest'>('newest');
   const [viewingReceipt, setViewingReceipt] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSearchTerm(externalSearchQuery);
+  }, [externalSearchQuery]);
 
   // Close receipt lightbox on Escape key
   useEffect(() => {

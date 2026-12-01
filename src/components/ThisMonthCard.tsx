@@ -1,11 +1,12 @@
 import React from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, ArrowDownRight } from 'lucide-react';
 import { Currency } from '../types';
 
 interface ThisMonthCardProps {
   lastMonthSpent?: number;
   thisMonthSpent?: number;
   percentChange?: number;
+  isIncrease?: boolean;
   currency: Currency;
   onClick?: () => void;
 }
@@ -14,6 +15,7 @@ export const ThisMonthCard: React.FC<ThisMonthCardProps> = ({
   lastMonthSpent = 68.50,
   thisMonthSpent = 56.00,
   percentChange = 18,
+  isIncrease,
   currency,
   onClick,
 }) => {
@@ -30,23 +32,35 @@ export const ThisMonthCard: React.FC<ThisMonthCardProps> = ({
     : minBarHeight;
 
   const isNewActivity = lastMonthSpent === 0 && thisMonthSpent > 0;
+  const spentMore = isIncrease !== undefined ? isIncrease : thisMonthSpent >= lastMonthSpent;
+  const absPercent = Math.abs(percentChange);
 
   return (
     <div 
       onClick={onClick}
-      className="neon-glass-card rounded-3xl p-5 select-none flex flex-col justify-between cursor-pointer hover:border-purple-400/50 transition-all h-[175px]"
+      className="neon-glass-card rounded-3xl p-5 select-none flex flex-col justify-between cursor-pointer hover:border-purple-400/50 transition-all min-h-[175px]"
     >
       {/* Header */}
-      <div className="flex items-center justify-between mb-1">
+      <div className="flex items-center justify-between gap-2 mb-1 flex-wrap">
         <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
           This Month
         </h3>
 
         {/* Change Badge */}
-        <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#e0f2fe] dark:bg-cyan-950/70 border border-[#7dd3fc] dark:border-cyan-500/40 text-[#0284c7] dark:text-cyan-400 text-xs font-semibold shadow-[0_0_10px_rgba(56,189,248,0.2)] dark:shadow-[0_0_10px_rgba(0,240,255,0.2)]">
-          <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
+        <div
+          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full border text-xs font-semibold ${
+            isNewActivity || !spentMore
+              ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.2)]'
+              : 'bg-[#e0f2fe] dark:bg-cyan-950/70 border-[#7dd3fc] dark:border-cyan-500/40 text-[#0284c7] dark:text-cyan-400 shadow-[0_0_10px_rgba(56,189,248,0.2)] dark:shadow-[0_0_10px_rgba(0,240,255,0.2)]'
+          }`}
+        >
+          {isNewActivity || spentMore ? (
+            <ArrowUpRight className="w-3.5 h-3.5 stroke-[2.5]" />
+          ) : (
+            <ArrowDownRight className="w-3.5 h-3.5 stroke-[2.5]" />
+          )}
           <span>
-            {isNewActivity ? 'New this month' : `${percentChange}% vs last month`}
+            {isNewActivity ? 'New this month' : `${absPercent}% vs last month`}
           </span>
         </div>
       </div>

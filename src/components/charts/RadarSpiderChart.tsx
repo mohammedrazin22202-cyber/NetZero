@@ -189,9 +189,8 @@ export const RadarSpiderChart: React.FC<RadarSpiderChartProps> = ({ categories, 
         </h4>
 
         <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
-          {displayCategories
-            .filter((cat) => cat.amount > 0)
-            .map((cat, idx) => {
+          {displayCategories.map((cat, idx) => {
+            if (cat.amount <= 0) return null;
             const meta = CATEGORIES[cat.category] || CATEGORIES.other;
             const isHovered = hoveredIdx === idx;
 

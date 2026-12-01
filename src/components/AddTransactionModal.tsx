@@ -392,7 +392,7 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
               <ListPlus className="w-3.5 h-3.5" />
               <span>Itemized Checklist</span>
               {items.length > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[10px]">
+                <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[10px]">
                   {items.length}
                 </span>
               )}
@@ -638,7 +638,7 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
               >
                 <div className="flex items-center gap-1.5 mb-0.5">
                   <span>{friend.avatar}</span>
-                  <span>{isLoan ? `${friend.name.split(' ')[0]} is Lending` : `${friend.name} Paid`}</span>
+                  <span>{isLoan ? `${friend.name.split(' ')[0]} is Lending` : `${friend.name.split(' ')[0]} Paid`}</span>
                 </div>
                 {isLoan && (
                   <span className="text-[10px] font-normal text-slate-500 dark:text-slate-400">
@@ -878,7 +878,7 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
                 />
               </label>
             ) : (
-              <div className="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950 flex items-center justify-center p-2">
+              <div className="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 flex items-center justify-center p-2">
                 <img
                   src={receiptUrl}
                   alt="Receipt Preview"

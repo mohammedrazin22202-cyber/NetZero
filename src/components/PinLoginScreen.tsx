@@ -100,7 +100,7 @@ export const PinLoginScreen: React.FC<PinLoginScreenProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-xl animate-fadeIn select-none text-slate-900 dark:text-white">
       <div
         className={`w-full max-w-sm rounded-3xl p-6 sm:p-8 bg-white/95 dark:bg-[#130b22]/95 border border-purple-200 dark:border-purple-500/30 shadow-[0_20px_50px_rgba(168,85,247,0.25)] flex flex-col items-center text-center transition-transform duration-150 ${
-          shake ? 'translate-x-[-10px] animate-pulse' : ''
+          shake ? 'animate-shake' : ''
         }`}
       >
         {/* App Icon */}

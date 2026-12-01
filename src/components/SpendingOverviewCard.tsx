@@ -55,7 +55,7 @@ export const SpendingOverviewCard: React.FC<SpendingOverviewCardProps> = ({
   const hasModeDifference = totalShared !== undefined && userSpent !== undefined && Math.abs(totalShared - userSpent) > 0.01;
 
   return (
-    <div className="neon-glass-card rounded-3xl p-5 select-none flex flex-col justify-between h-[195px]">
+    <div className="neon-glass-card rounded-3xl p-5 select-none flex flex-col justify-between min-h-[195px]">
       {/* Header with Title and Mode Switcher */}
       <div className="flex items-center justify-between mb-1">
         <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">

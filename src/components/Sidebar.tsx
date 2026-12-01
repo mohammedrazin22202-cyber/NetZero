@@ -8,7 +8,8 @@ import {
   Tag, 
   Settings, 
   Crown,
-  ArrowRight
+  ArrowRight,
+  X
 } from 'lucide-react';
 
 export type NavItemKey = 
@@ -24,18 +25,39 @@ interface SidebarProps {
   activeNav: NavItemKey;
   onSelectNav: (key: NavItemKey) => void;
   onOpenUpgrade?: () => void;
+  isMobileOpen?: boolean;
+  onCloseMobile?: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
   activeNav,
   onSelectNav,
   onOpenUpgrade,
+  isMobileOpen = false,
+  onCloseMobile,
 }) => {
+  const handleSelect = (key: NavItemKey) => {
+    onSelectNav(key);
+    onCloseMobile?.();
+  };
+
   return (
-    <aside className="w-56 min-w-[220px] shrink-0 min-h-screen flex flex-col justify-between p-5 z-20 select-none print:hidden">
+    <>
+      {isMobileOpen && (
+        <div
+          onClick={onCloseMobile}
+          className="fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-sm lg:hidden print:hidden"
+        />
+      )}
+      <aside
+        className={`fixed lg:static inset-y-0 left-0 w-56 min-w-[220px] shrink-0 min-h-screen flex flex-col justify-between p-5 z-40 lg:z-20 select-none print:hidden transition-transform duration-200 ease-out bg-[#f7f4fc]/95 dark:bg-[#090612]/95 lg:bg-transparent lg:dark:bg-transparent backdrop-blur-2xl lg:backdrop-blur-none ${
+          isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        }`}
+      >
       <div>
         {/* Brand Logo & Name */}
-        <div className="flex items-center gap-3 mb-8 pl-1">
+        <div className="flex items-center justify-between gap-2 mb-8 pl-1">
+          <div className="flex items-center gap-3">
           {/* Exact Stylized 3D Neon Ribbon "N" Mark */}
           <div className="relative w-10 h-10 flex items-center justify-center shrink-0">
             <svg 
@@ -85,13 +107,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
               Split • Track • Settle
             </p>
           </div>
+          </div>
+
+          {onCloseMobile && (
+            <button
+              type="button"
+              onClick={onCloseMobile}
+              aria-label="Close navigation menu"
+              className="lg:hidden p-1.5 rounded-xl text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-purple-100/60 dark:hover:bg-white/10 transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
         {/* Navigation Items */}
         <nav className="flex flex-col gap-1.5">
           {/* Dashboard */}
           <button
-            onClick={() => onSelectNav('dashboard')}
+            onClick={() => handleSelect('dashboard')}
             className={`w-full flex items-center gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-semibold transition-all duration-200 ${
               activeNav === 'dashboard'
                 ? 'nav-pill-active text-purple-950 dark:text-white'
@@ -104,7 +138,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           {/* Friends */}
           <button
-            onClick={() => onSelectNav('friends')}
+            onClick={() => handleSelect('friends')}
             className={`w-full flex items-center gap-3.5 px-4 py-2 rounded-2xl text-sm font-medium transition-all duration-200 ${
               activeNav === 'friends'
                 ? 'nav-pill-active text-purple-950 dark:text-white'
@@ -117,7 +151,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           {/* Transactions */}
           <button
-            onClick={() => onSelectNav('transactions')}
+            onClick={() => handleSelect('transactions')}
             className={`w-full flex items-center gap-3.5 px-4 py-2 rounded-2xl text-sm font-medium transition-all duration-200 ${
               activeNav === 'transactions'
                 ? 'nav-pill-active text-purple-950 dark:text-white'
@@ -130,7 +164,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           {/* Analytics */}
           <button
-            onClick={() => onSelectNav('analytics')}
+            onClick={() => handleSelect('analytics')}
             className={`w-full flex items-center gap-3.5 px-4 py-2 rounded-2xl text-sm font-medium transition-all duration-200 ${
               activeNav === 'analytics'
                 ? 'nav-pill-active text-purple-950 dark:text-white'
@@ -143,7 +177,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           {/* Settlements */}
           <button
-            onClick={() => onSelectNav('settlements')}
+            onClick={() => handleSelect('settlements')}
             className={`w-full flex items-center gap-3.5 px-4 py-2 rounded-2xl text-sm font-medium transition-all duration-200 ${
               activeNav === 'settlements'
                 ? 'nav-pill-active text-purple-950 dark:text-white'
@@ -159,7 +193,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           {/* Categories */}
           <button
-            onClick={() => onSelectNav('categories')}
+            onClick={() => handleSelect('categories')}
             className={`w-full flex items-center gap-3.5 px-4 py-2 rounded-2xl text-sm font-medium transition-all duration-200 ${
               activeNav === 'categories'
                 ? 'nav-pill-active text-purple-950 dark:text-white'
@@ -172,7 +206,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
           {/* Settings */}
           <button
-            onClick={() => onSelectNav('settings')}
+            onClick={() => handleSelect('settings')}
             className={`w-full flex items-center gap-3.5 px-4 py-2 rounded-2xl text-sm font-medium transition-all duration-200 ${
               activeNav === 'settings'
                 ? 'nav-pill-active text-purple-950 dark:text-white'
@@ -202,7 +236,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         <button
-          onClick={onOpenUpgrade}
+          onClick={() => {
+            onOpenUpgrade?.();
+            onCloseMobile?.();
+          }}
           className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-full btn-neon-cyan font-bold text-xs uppercase tracking-wider"
         >
           <span>Upgrade</span>
@@ -210,5 +247,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </button>
       </div>
     </aside>
+    </>
   );
 };

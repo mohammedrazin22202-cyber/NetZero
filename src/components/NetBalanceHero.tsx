@@ -23,7 +23,7 @@ export const NetBalanceHero: React.FC<NetBalanceHeroProps> = ({
   const formattedAmount = `${currency.symbol}${Math.abs(netBalance).toFixed(2)}`;
 
   return (
-    <div className="relative w-full h-[195px] overflow-hidden neon-hero-card p-6 flex flex-col justify-between select-none">
+    <div className="relative w-full min-h-[195px] h-full overflow-hidden neon-hero-card p-6 flex flex-col justify-between select-none">
       {/* Background Ambient Radial Lighting */}
       <div 
         className="absolute -right-8 -top-8 w-48 h-48 rounded-full blur-3xl pointer-events-none transition-all duration-500"
@@ -82,7 +82,7 @@ export const NetBalanceHero: React.FC<NetBalanceHeroProps> = ({
         {/* Left Side: Label, Big Amount, Status Pill */}
         <div className="flex flex-col justify-between h-full">
           <div>
-            {/* Label + Info icon + Share icon */}
+            {/* Label + Info icon */}
             <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300 text-xs sm:text-sm font-medium">
               <span>Net Balance</span>
               <button
@@ -93,26 +93,16 @@ export const NetBalanceHero: React.FC<NetBalanceHeroProps> = ({
               >
                 <Info className="w-3.5 h-3.5 stroke-[2] text-slate-400 hover:text-[#0284c7] dark:hover:text-cyan-400" />
               </button>
-              {onShareClick && (
-                <button
-                  type="button"
-                  onClick={onShareClick}
-                  title="Share balance via WhatsApp or copy summary"
-                  className="p-0.5 rounded-md hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors"
-                >
-                  <Share2 className="w-3.5 h-3.5 stroke-[2] text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400" />
-                </button>
-              )}
             </div>
 
             {/* Glowing Amount */}
-            <div className="mt-1 text-4xl sm:text-[44px] font-extrabold tracking-tight text-[#0284c7] dark:text-[#00f0ff] glow-text-cyan">
+            <div className="mt-1 text-3xl sm:text-[42px] font-extrabold tracking-tight text-[#0284c7] dark:text-[#00f0ff] glow-text-cyan leading-tight">
               {formattedAmount}
             </div>
           </div>
 
           {/* Status Badge Pill */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#fff4ed] dark:bg-[#20103c]/90 border border-[#fed7aa] dark:border-purple-500/50 text-[#ea580c] dark:text-purple-300 text-xs font-semibold shadow-[0_0_12px_rgba(251,146,60,0.25)] dark:shadow-[0_0_12px_rgba(168,85,247,0.3)]">
               {isZero ? (
                 <>
@@ -136,8 +126,8 @@ export const NetBalanceHero: React.FC<NetBalanceHeroProps> = ({
               <button
                 type="button"
                 onClick={onShareClick}
-                className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-300 hover:bg-white/80 dark:hover:bg-white/5 transition-colors"
-                title="Send balance to friend"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-300 hover:bg-white/80 dark:hover:bg-white/5 transition-colors"
+                title="Share balance via WhatsApp or copy summary"
               >
                 <Share2 className="w-3 h-3" />
                 <span>Share</span>
@@ -147,7 +137,7 @@ export const NetBalanceHero: React.FC<NetBalanceHeroProps> = ({
         </div>
 
         {/* Right Side: 3D Isometric Glowing Neon Glass Wallet Illustration */}
-        <div className="relative w-32 h-28 sm:w-38 sm:h-32 flex items-center justify-center shrink-0 pr-1">
+        <div className="relative w-28 h-24 sm:w-40 sm:h-32 flex items-center justify-center shrink-0 pr-1">
           <svg
             viewBox="0 0 135 100"
             fill="none"

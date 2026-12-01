@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { AppState, Currency, UserProfile } from '../types';
 import { SUPPORTED_CURRENCIES, DEFAULT_CURRENCY } from '../utils/currencies';
 import { exportToCSV, stripBestieSuffix } from '../utils/storage';
@@ -60,9 +60,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       ? state.user2
       : state.currentUser || state.user1;
 
-  // Sync u1 and u2 whenever modal opens or state updates
+  const wasOpenRef = useRef(false);
+
+  // Sync u1 and u2 only when modal transitions from closed to open
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && !wasOpenRef.current) {
       const activeCurr = state.currentUser || state.user1;
       const currentActive =
         state.activeUserId === state.user2.id ? state.user2 : activeCurr;
@@ -84,6 +86,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       setUpiSavedSuccess(false);
       if (initialSection) setActiveSection(initialSection);
     }
+    wasOpenRef.current = isOpen;
   }, [isOpen, state.currentUser, state.user1, state.user2, state.activeUserId, initialSection]);
 
   if (!isOpen) return null;
@@ -133,15 +136,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       pin: currentUserObj.pin || '8181', // PIN is private to each user
     };
 
-    const updatedUser2 = {
-      ...u2,
-      name: sanitizedU2Name,
-      avatar: u2.avatar,
-      upiId: u2.upiId,
-      paypalUser: u2.paypalUser,
-      venmoUser: u2.venmoUser,
-      pin: friendPin, // PRESERVE FRIEND'S PIN UNTOUCHED
-    };
+    const updatedUser2 =
+      u2.id === state.user2.id
+        ? {
+            ...u2,
+            name: sanitizedU2Name,
+            avatar: u2.avatar,
+            upiId: u2.upiId,
+            paypalUser: u2.paypalUser,
+            venmoUser: u2.venmoUser,
+            pin: friendPin, // PRESERVE FRIEND'S PIN UNTOUCHED
+          }
+        : state.user2;
 
     onUpdateState({
       currentUser: updatedUser1,
@@ -226,18 +232,34 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     }
 
     setPinErrorMessage('');
-    const currentObj = state.currentUser || state.user1;
-    const updatedUser = {
-      ...currentObj,
-      upiId: trimmed,
-    };
+    const isMainUser = loggedInUser.id === (state.currentUser?.id || state.user1.id);
 
-    onUpdateState({
-      currentUser: updatedUser,
-      user1: updatedUser,
-    });
+    if (isMainUser) {
+      const currentObj = state.currentUser || state.user1;
+      const updatedUser = {
+        ...currentObj,
+        upiId: trimmed,
+      };
+      onUpdateState({
+        currentUser: updatedUser,
+        user1: updatedUser,
+      });
+      setU1(updatedUser);
+    } else {
+      const updatedFriends = (state.friends || []).map((f) =>
+        f.id === loggedInUser.id ? { ...f, upiId: trimmed } : f
+      );
+      const updatedFriend =
+        state.user2.id === loggedInUser.id
+          ? { ...state.user2, upiId: trimmed }
+          : state.user2;
+      onUpdateState({
+        friends: updatedFriends,
+        user2: updatedFriend,
+      });
+      if (u2.id === loggedInUser.id) setU2(updatedFriend);
+    }
 
-    setU1(updatedUser);
     setShowUpiQR(Boolean(trimmed));
     triggerHaptic('success');
     setUpiSavedSuccess(true);
@@ -792,7 +814,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     </div>
                     <div>
                       <label className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase">
-                        Amount (₹ Optional)
+                        Amount ({state.currency.symbol} Optional)
                       </label>
                       <input
                         type="number"
@@ -831,19 +853,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <QRCodeDisplay
                       value={
                         `upi://pay?pa=${encodeURIComponent(myUpiId.trim())}&pn=${encodeURIComponent(
-                          state.currentUser?.name || state.user1.name || 'MegaTron'
-                        )}&cu=INR${
+                          loggedInUser?.name || 'MegaTron'
+                        )}&cu=${state.currency.code}${
                           !isNaN(parseFloat(qrRequestAmount)) && parseFloat(qrRequestAmount) > 0
                             ? `&am=${parseFloat(qrRequestAmount).toFixed(2)}`
                             : ''
                         }&tn=NetZero+Payment`
                       }
                       size={180}
-                      label={`Scan with GPay / PhonePe / Paytm to pay ${state.currentUser?.name || 'MegaTron'}`}
+                      label={`Scan with GPay / PhonePe / Paytm to pay ${loggedInUser?.name || 'MegaTron'}`}
                     />
                     <div className="flex items-center gap-2 mt-2 text-[10px] text-slate-400 font-mono">
                       <span>UPI: {myUpiId}</span>
-                      {qrRequestAmount && <span>• ₹{qrRequestAmount}</span>}
+                      {qrRequestAmount && <span>• {state.currency.symbol}{qrRequestAmount}</span>}
                     </div>
                   </div>
                 )}

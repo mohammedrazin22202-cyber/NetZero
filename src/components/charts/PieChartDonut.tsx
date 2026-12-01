@@ -51,7 +51,8 @@ export const PieChartDonut: React.FC<PieChartDonutProps> = ({
   const slices = categories.map((cat, idx) => {
     const sliceAngle = (cat.percentage / 100) * 360;
     const startAngle = cumulativeAngle;
-    const endAngle = cumulativeAngle + Math.max(sliceAngle - 1.5, 0.1); // Small gap between slices
+    const effectiveAngle = categories.length === 1 ? 359.99 : Math.max(sliceAngle - 1.5, 0.1);
+    const endAngle = cumulativeAngle + effectiveAngle; // Small gap between slices when multiple
     cumulativeAngle += sliceAngle;
 
     const outerStart = polarToCartesian(center, cy_center(idx), radius, startAngle);

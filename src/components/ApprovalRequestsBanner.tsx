@@ -78,20 +78,20 @@ export const ApprovalRequestsBanner: React.FC<ApprovalRequestsBannerProps> = ({
             return (
               <div
                 key={`del-${t.id}`}
-                className="rounded-2xl p-4 bg-gradient-to-r from-rose-950/40 via-red-950/50 to-rose-900/40 border border-rose-500/40 shadow-[0_0_20px_rgba(244,63,94,0.15)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-white animate-fadeIn"
+                className="rounded-2xl p-4 bg-rose-50 dark:bg-gradient-to-r dark:from-rose-950/40 dark:via-red-950/50 dark:to-rose-900/40 border border-rose-300 dark:border-rose-500/40 shadow-[0_0_20px_rgba(244,63,94,0.12)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-slate-900 dark:text-white animate-fadeIn"
               >
                 <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/40 flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-9 h-9 rounded-xl bg-rose-500/15 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-400/40 flex items-center justify-center shrink-0 mt-0.5">
                     <Trash2 className="w-4 h-4" />
                   </div>
                   <div>
-                    <span className="text-[10px] font-black uppercase tracking-wider text-rose-300">
+                    <span className="text-[10px] font-black uppercase tracking-wider text-rose-600 dark:text-rose-300">
                       Deletion Approval Required
                     </span>
-                    <h4 className="text-sm font-bold text-white mt-0.5">
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
                       <strong>{partnerName}</strong> requested to delete "{t.title}" ({formatMoney(t.amount, currency)})
                     </h4>
-                    <p className="text-xs text-rose-200/80 mt-0.5">
+                    <p className="text-xs text-rose-700/80 dark:text-rose-200/80 mt-0.5">
                       Approving will permanently remove this record from the ledger.
                     </p>
                   </div>
@@ -109,7 +109,7 @@ export const ApprovalRequestsBanner: React.FC<ApprovalRequestsBannerProps> = ({
                   <button
                     type="button"
                     onClick={() => onRejectDeletion?.(t.id)}
-                    className="px-3 py-1.5 rounded-xl border border-rose-400/30 bg-white/5 hover:bg-white/10 text-rose-200 font-semibold text-xs flex items-center gap-1.5 transition-colors"
+                    className="px-3 py-1.5 rounded-xl border border-rose-300 dark:border-rose-400/30 bg-white/80 dark:bg-white/5 hover:bg-rose-100/70 dark:hover:bg-white/10 text-rose-700 dark:text-rose-200 font-semibold text-xs flex items-center gap-1.5 transition-colors"
                   >
                     <X className="w-3.5 h-3.5 stroke-[2.5]" />
                     <span>Keep Transaction</span>
@@ -152,23 +152,23 @@ export const ApprovalRequestsBanner: React.FC<ApprovalRequestsBannerProps> = ({
           return (
             <div
               key={t.id}
-              className="rounded-2xl p-4 bg-gradient-to-r from-purple-900/40 via-indigo-950/50 to-purple-950/40 border border-purple-500/40 shadow-[0_0_20px_rgba(168,85,247,0.2)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-white"
+              className="rounded-2xl p-4 bg-purple-50 dark:bg-gradient-to-r dark:from-purple-900/40 dark:via-indigo-950/50 dark:to-purple-950/40 border border-purple-300 dark:border-purple-500/40 shadow-[0_0_20px_rgba(168,85,247,0.15)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-slate-900 dark:text-white"
             >
               <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-xl bg-purple-500/20 text-purple-400 border border-purple-500/40 flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-9 h-9 rounded-xl bg-purple-500/15 dark:bg-purple-500/20 text-purple-600 dark:text-purple-400 border border-purple-400/40 flex items-center justify-center shrink-0 mt-0.5">
                   <ShieldAlert className="w-5 h-5" />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-black uppercase tracking-wider text-purple-300">
+                    <span className="text-xs font-black uppercase tracking-wider text-purple-700 dark:text-purple-300">
                       72-Hour Hold Ended • Verification Required
                     </span>
                   </div>
-                  <h4 className="text-sm font-bold text-white mt-0.5">
+                  <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
                     Is "{t.title}" ({formatMoney(t.amount, currency)}) true or false?
                   </h4>
-                  <p className="text-xs text-purple-200/80 mt-1">
-                    Both parties must confirm. If both say <strong className="text-emerald-400">True</strong>, it will be recorded into the ledger. If either says <strong className="text-rose-400">False</strong>, it is discarded.
+                  <p className="text-xs text-slate-600 dark:text-purple-200/80 mt-1">
+                    Both parties must confirm. If both say <strong className="text-emerald-600 dark:text-emerald-400">True</strong>, it will be recorded into the ledger. If either says <strong className="text-rose-600 dark:text-rose-400">False</strong>, it is discarded.
                   </p>
 
                   {/* Voting status indicators */}
@@ -176,30 +176,30 @@ export const ApprovalRequestsBanner: React.FC<ApprovalRequestsBannerProps> = ({
                     <span className="flex items-center gap-1.5 font-medium">
                       <span>You ({currentUser.name.split(' ')[0]}):</span>
                       {userVote === true ? (
-                        <span className="text-emerald-400 font-bold flex items-center gap-0.5">
+                        <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-0.5">
                           <CheckCircle2 className="w-3.5 h-3.5" /> True
                         </span>
                       ) : userVote === false ? (
-                        <span className="text-rose-400 font-bold flex items-center gap-0.5">
+                        <span className="text-rose-600 dark:text-rose-400 font-bold flex items-center gap-0.5">
                           <XCircle className="w-3.5 h-3.5" /> False
                         </span>
                       ) : (
-                        <span className="text-amber-400 font-semibold italic">Waiting for your vote</span>
+                        <span className="text-amber-600 dark:text-amber-400 font-semibold italic">Waiting for your vote</span>
                       )}
                     </span>
 
                     <span className="flex items-center gap-1.5 font-medium">
                       <span>{partnerName}:</span>
                       {partnerVote === true ? (
-                        <span className="text-emerald-400 font-bold flex items-center gap-0.5">
+                        <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-0.5">
                           <CheckCircle2 className="w-3.5 h-3.5" /> True
                         </span>
                       ) : partnerVote === false ? (
-                        <span className="text-rose-400 font-bold flex items-center gap-0.5">
+                        <span className="text-rose-600 dark:text-rose-400 font-bold flex items-center gap-0.5">
                           <XCircle className="w-3.5 h-3.5" /> False
                         </span>
                       ) : (
-                        <span className="text-slate-400 font-semibold italic">Pending</span>
+                        <span className="text-slate-500 dark:text-slate-400 font-semibold italic">Pending</span>
                       )}
                     </span>
                   </div>
@@ -233,7 +233,7 @@ export const ApprovalRequestsBanner: React.FC<ApprovalRequestsBannerProps> = ({
                   </button>
                 </div>
               ) : (
-                <div className="px-3 py-1.5 rounded-xl bg-purple-950/60 border border-purple-500/30 text-xs font-semibold text-purple-200 shrink-0 self-end sm:self-center">
+                <div className="px-3 py-1.5 rounded-xl bg-purple-100 dark:bg-purple-950/60 border border-purple-300 dark:border-purple-500/30 text-xs font-semibold text-purple-800 dark:text-purple-200 shrink-0 self-end sm:self-center">
                   Vote recorded! Waiting for {partnerName}
                 </div>
               )}

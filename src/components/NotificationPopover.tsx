@@ -5,6 +5,7 @@ import { Transaction, UserProfile, Currency } from '../types';
 interface NotificationPopoverProps {
   isOpen: boolean;
   onClose: () => void;
+  anchorRef?: React.RefObject<HTMLDivElement>;
   transactions?: Transaction[];
   activeFriend?: UserProfile;
   currency?: Currency;
@@ -16,6 +17,7 @@ interface NotificationPopoverProps {
 export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
   isOpen,
   onClose,
+  anchorRef,
   transactions = [],
   activeFriend,
   currency,
@@ -27,7 +29,11 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
-      if (popoverRef.current && !popoverRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (anchorRef?.current && anchorRef.current.contains(target)) {
+        return;
+      }
+      if (popoverRef.current && !popoverRef.current.contains(target)) {
         onClose();
       }
     };
@@ -43,7 +49,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
       document.removeEventListener('mousedown', handleOutside);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, anchorRef]);
 
   if (!isOpen) return null;
 
@@ -57,7 +63,7 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
   return (
     <div
       ref={popoverRef}
-      className="absolute right-4 sm:right-6 top-16 z-50 w-80 sm:w-88 rounded-2xl bg-white/95 dark:bg-[#140d25]/95 backdrop-blur-2xl border border-purple-200 dark:border-purple-500/30 p-4 shadow-[0_12px_36px_rgba(192,132,252,0.25)] dark:shadow-[0_0_30px_rgba(168,85,247,0.3)] animate-fadeIn select-none text-slate-900 dark:text-white"
+      className="absolute right-0 top-full mt-2 z-50 w-80 sm:w-96 rounded-2xl bg-white/95 dark:bg-[#140d25]/95 backdrop-blur-2xl border border-purple-200 dark:border-purple-500/30 p-4 shadow-[0_12px_36px_rgba(192,132,252,0.25)] dark:shadow-[0_0_30px_rgba(168,85,247,0.3)] animate-fadeIn select-none text-slate-900 dark:text-white"
     >
       <div className="flex items-center justify-between pb-3 border-b border-purple-100 dark:border-purple-500/20 mb-3">
         <h4 className="text-sm font-bold flex items-center gap-2">
@@ -65,17 +71,17 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
           <span>Activity & Notifications</span>
         </h4>
         <div className="flex items-center gap-2">
-          {recentTxs.length > 1 && onAcknowledgeAll && (
+          {activeTxs.length > 1 && onAcknowledgeAll && (
             <button
               type="button"
-              onClick={() => onAcknowledgeAll(recentTxs.map((t) => t.id))}
+              onClick={() => onAcknowledgeAll(activeTxs.map((t) => t.id))}
               className="text-[10px] text-purple-600 dark:text-purple-300 hover:underline font-semibold cursor-pointer"
             >
               Acknowledge All
             </button>
           )}
           <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#e0f2fe] dark:bg-cyan-950 border border-[#7dd3fc] dark:border-cyan-500/40 text-[#0284c7] dark:text-cyan-400 font-semibold">
-            {recentTxs.length > 0 ? `${recentTxs.length} New` : 'Caught Up'}
+            {activeTxs.length > 0 ? `${activeTxs.length} New` : 'Caught Up'}
           </span>
         </div>
       </div>

@@ -49,11 +49,15 @@ export const GreetingRow: React.FC<GreetingRowProps> = ({
     setIsOpen(false);
   };
 
+  const hour = new Date().getHours();
+  const timeGreeting =
+    hour < 12 ? 'Good Morning' : hour < 17 ? 'Good Afternoon' : 'Good Evening';
+
   return (
     <div className="w-full flex items-center justify-between gap-4 my-2 select-none flex-wrap sm:flex-nowrap">
       <div>
         <h2 className="text-2xl sm:text-[26px] font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
-          <span>Good Morning, {userName || 'MegaTron'}</span>
+          <span>{timeGreeting}, {userName || 'MegaTron'}</span>
           <span className="text-2xl sm:text-[26px] select-none">👋</span>
         </h2>
         <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">

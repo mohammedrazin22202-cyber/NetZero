@@ -33,7 +33,7 @@ export const StatCardsGrid: React.FC<StatCardsGridProps> = ({
   };
 
   return (
-    <div className="grid grid-cols-2 gap-3 select-none h-[195px]">
+    <div className="grid grid-cols-2 gap-3 select-none min-h-[195px] h-full">
       {/* 1. You Lent */}
       <div 
         role="button"

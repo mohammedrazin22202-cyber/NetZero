@@ -30,7 +30,7 @@ export const FriendsCard: React.FC<FriendsCardProps> = ({
   const statusText = isZero ? 'Settled up' : isOwed ? 'Owes you' : 'You owe';
 
   return (
-    <div className="neon-glass-card rounded-3xl p-5 select-none flex flex-col justify-between h-[215px]">
+    <div className="neon-glass-card rounded-3xl p-5 select-none flex flex-col justify-between min-h-[215px]">
       {/* Header */}
       <div className="flex items-center justify-between mb-2">
         <h3 className="text-base font-semibold text-slate-900 dark:text-white">

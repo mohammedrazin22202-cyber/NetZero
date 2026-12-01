@@ -5,6 +5,7 @@ import { calculateBalance, formatMoney } from '../utils/formatters';
 
 interface FriendsViewProps {
   state: AppState;
+  searchQuery?: string;
   onSelectFriend: (friendId: string) => void;
   onAddFriend: () => void;
   onDeleteFriend: (friendId: string) => void;
@@ -16,6 +17,7 @@ interface FriendsViewProps {
 
 export const FriendsView: React.FC<FriendsViewProps> = ({
   state,
+  searchQuery = '',
   onSelectFriend,
   onAddFriend,
   onDeleteFriend,
@@ -24,6 +26,10 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
   onViewTransactions,
   onBackToDashboard,
 }) => {
+  const q = searchQuery.trim().toLowerCase();
+  const visibleFriends = q
+    ? state.friends.filter((f) => f.name.toLowerCase().includes(q))
+    : state.friends;
   return (
     <div className="w-full max-w-4xl mx-auto py-4 animate-fadeIn select-none text-slate-900 dark:text-white">
       {/* Header */}
@@ -55,7 +61,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
 
       {/* Friends Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {state.friends.map((friend) => {
+        {visibleFriends.map((friend) => {
           const isActive = friend.id === state.selectedFriendId;
           const txs = isActive ? state.transactions : (state.friendTransactions[friend.id] || []);
           const isViewingAsFriend = state.activeUserId === friend.id;

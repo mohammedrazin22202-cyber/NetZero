@@ -58,6 +58,7 @@ export const AmbientNeonBackground: React.FC<AmbientNeonBackgroundProps> = ({
 
       {/* Bioluminescent organic curved neon tubes / glass loops */}
       <svg
+        viewBox="0 0 1920 1080"
         className="absolute inset-0 w-full h-full"
         xmlns="http://www.w3.org/2000/svg"
         preserveAspectRatio="none"
