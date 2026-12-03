@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { AppState, Category, SplitType, Transaction, ItemizedSplitItem } from '../types';
 import { CATEGORIES } from '../utils/categories';
-import { getLocalDateString } from '../utils/formatters';
+import { getLocalDateString, resolveActiveUsers } from '../utils/formatters';
 import { triggerHaptic } from '../utils/haptics';
 import {
   X,
@@ -57,8 +57,7 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
   initialCategory,
   initialTxType = 'expense',
 }) => {
-  const activeUser = state.activeUserId === state.user1.id ? state.user1 : state.user2;
-  const friend = state.activeUserId === state.user1.id ? state.user2 : state.user1;
+  const { activeUser, friend } = resolveActiveUsers(state);
 
   const [txType, setTxType] = useState<'expense' | 'loan'>('expense');
   const [entryMode, setEntryMode] = useState<'simple' | 'itemized'>('simple');

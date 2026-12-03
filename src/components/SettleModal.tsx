@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { AppState } from '../types';
-import { calculateBalance, formatMoney } from '../utils/formatters';
+import { calculateBalance, formatMoney, resolveActiveUsers } from '../utils/formatters';
 import { triggerConfetti } from '../utils/confetti';
 import { triggerHaptic } from '../utils/haptics';
 import { QRCodeDisplay } from './QRCodeDisplay';
@@ -14,8 +14,7 @@ interface SettleModalProps {
 }
 
 export const SettleModal: React.FC<SettleModalProps> = ({ isOpen, onClose, state, onSettle }) => {
-  const activeUser = state.activeUserId === state.user1.id ? state.user1 : state.user2;
-  const friend = state.activeUserId === state.user1.id ? state.user2 : state.user1;
+  const { activeUser, friend } = resolveActiveUsers(state);
 
   const { netBalance, owedToActiveUser, owedByActiveUser, settledTotal } = calculateBalance(
     state.transactions,

@@ -1,4 +1,18 @@
-import { Currency, Transaction, UserProfile } from '../types';
+import { AppState, Currency, Transaction, UserProfile } from '../types';
+
+export function resolveActiveUsers(state: AppState): {
+  activeUser: UserProfile;
+  friend: UserProfile;
+} {
+  const primaryUser = state.currentUser || state.user1;
+  const selectedFriend =
+    state.friends?.find((f) => f.id === state.selectedFriendId) || state.user2;
+  const isViewingAsFriend = state.activeUserId === selectedFriend.id;
+  return {
+    activeUser: isViewingAsFriend ? selectedFriend : primaryUser,
+    friend: isViewingAsFriend ? primaryUser : selectedFriend,
+  };
+}
 
 export function formatMoney(amount: number, currency: Currency): string {
   const safeAmount = isNaN(amount) ? 0 : Math.abs(amount);
@@ -37,7 +51,11 @@ export function calculateBalance(
       continue;
     }
 
-    if (t.isSettlement) {
+    const isSettlementTx = Boolean(
+      t.isSettlement || t.category === 'settlement' || t.type === 'settlement'
+    );
+
+    if (isSettlementTx) {
       settledTotal += t.amount;
       // When a settlement occurs:
       // If active user paid: active user paid friend to reduce what active user owes

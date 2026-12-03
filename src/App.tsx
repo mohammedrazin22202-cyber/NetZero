@@ -14,7 +14,7 @@ import {
   getSyncGeneration,
   bumpSyncGeneration,
 } from './utils/api';
-import { getLocalDateString, calculateBalance, formatMoney } from './utils/formatters';
+import { getLocalDateString, calculateBalance, formatMoney, resolveActiveUsers } from './utils/formatters';
 import { CATEGORIES } from './utils/categories';
 import { triggerConfetti } from './utils/confetti';
 import { triggerHaptic } from './utils/haptics';
@@ -194,6 +194,8 @@ export function App() {
             return prev;
           }
 
+          const resolvedActiveFriend =
+            updatedFriends.find((f) => f.id === activeFriendId) || prev.user2;
           const nextState: AppState = {
             ...prev,
             transactions: updatedActiveTxs,
@@ -205,6 +207,8 @@ export function App() {
             // Preserve device-local view state
             activeUserId: prev.activeUserId,
             currentUser: prev.currentUser,
+            user1: prev.currentUser,
+            user2: resolvedActiveFriend,
             selectedFriendId: activeFriendId,
             theme: prev.theme,
           };
@@ -232,12 +236,21 @@ export function App() {
               ? prev.selectedFriendId
               : (cloudState.selectedFriendId || cloudState.friends?.[0]?.id || prev.user2.id);
 
+            const resolvedFriends =
+              cloudState.friends && cloudState.friends.length > 0 ? cloudState.friends : prev.friends;
+            const resolvedCurrentUser =
+              prev.currentUser?.name && prev.currentUser.name !== 'MegaTron'
+                ? prev.currentUser
+                : (cloudState.currentUser || prev.currentUser);
+            const resolvedActiveFriend =
+              resolvedFriends.find((f) => f.id === activeFriendId) || cloudState.user2 || prev.user2;
+
             const nextState: AppState = {
               ...cloudState,
               activeUserId: prev.activeUserId || cloudState.activeUserId || 'user_1',
-              currentUser: prev.currentUser?.name && prev.currentUser.name !== 'MegaTron'
-                ? prev.currentUser
-                : (cloudState.currentUser || prev.currentUser),
+              currentUser: resolvedCurrentUser,
+              user1: resolvedCurrentUser,
+              user2: resolvedActiveFriend,
               selectedFriendId: activeFriendId,
               theme: prev.theme || cloudState.theme || 'dark',
               transactions:
@@ -290,8 +303,7 @@ export function App() {
   }, [state.theme]);
 
   // Active user / friend resolution based on activeUserId & PIN authentication
-  const activeUser = state.activeUserId === state.user2.id ? state.user2 : state.currentUser;
-  const activePartner = state.activeUserId === state.user2.id ? state.currentUser : state.user2;
+  const { activeUser, friend: activePartner } = resolveActiveUsers(state);
 
   // Guarantee that refreshing or reloading always locks the app
   useEffect(() => {
@@ -1710,11 +1722,7 @@ export function App() {
           setIsAddOpen(false);
           setEditingTransaction(null);
         }}
-        state={{
-          ...state,
-          currentUser: activeUser,
-          user2: activePartner,
-        }}
+        state={state}
         onSave={handleSaveTransaction}
         onDelete={handleDeleteTransaction}
         editingTransaction={editingTransaction}
@@ -1727,11 +1735,7 @@ export function App() {
       <SettleModal
         isOpen={isSettleOpen}
         onClose={() => setIsSettleOpen(false)}
-        state={{
-          ...state,
-          currentUser: activeUser,
-          user2: activePartner,
-        }}
+        state={state}
         onSettle={handleSettle}
       />
 
