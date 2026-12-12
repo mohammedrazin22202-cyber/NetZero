@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { AppState, Currency, UserProfile } from '../types';
 import { SUPPORTED_CURRENCIES, DEFAULT_CURRENCY } from '../utils/currencies';
 import { exportToCSV, stripBestieSuffix } from '../utils/storage';
+import { getLocalDateString } from '../utils/formatters';
 import { QRCodeDisplay } from './QRCodeDisplay';
 import { X, Download, Upload, RotateCcw, Trash2, Check, Smartphone, User, AlertCircle, Keyboard, Lock, KeyRound, Sparkles, QrCode, Clock } from 'lucide-react';
 import { triggerHaptic } from '../utils/haptics';
@@ -270,30 +271,26 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     onUpdateState({ currency });
   };
 
-  const handleExportCSV = () => {
-    const csvContent = exportToCSV(state.transactions, state);
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const downloadExportFile = (content: string, mimeType: string, filename: string) => {
+    const blob = new Blob([content], { type: mimeType });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', `netzero_ledger_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.href = url;
+    link.download = filename;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
   };
 
+  const handleExportCSV = () => {
+    const csvContent = exportToCSV(state.transactions, state);
+    downloadExportFile(csvContent, 'text/csv;charset=utf-8;', `netzero_ledger_${getLocalDateString()}.csv`);
+  };
+
   const handleExportJSON = () => {
     const jsonStr = JSON.stringify(state, null, 2);
-    const blob = new Blob([jsonStr], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `netzero_backup_${new Date().toISOString().slice(0, 10)}.json`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    downloadExportFile(jsonStr, 'application/json', `netzero_backup_${getLocalDateString()}.json`);
   };
 
   const handleImportJSON = (e: React.ChangeEvent<HTMLInputElement>) => {

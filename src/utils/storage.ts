@@ -213,20 +213,27 @@ export function saveAppState(state: AppState): void {
   }
 }
 
+function escapeCsvCell(value?: string): string {
+  return `"${(value || '').replace(/"/g, '""')}"`;
+}
+
 export function exportToCSV(transactions: Transaction[], state: AppState): string {
   const headers = ['Date', 'Time', 'Title', 'Category', 'Total Amount', 'Paid By', 'Owed Amount', 'Split Type', 'Note'];
-  const getUserName = (id: string) => (id === state.currentUser.id ? state.currentUser.name : state.user2.name);
+  const getUserName = (id: string) => {
+    if (id === state.currentUser.id) return state.currentUser.name;
+    return state.friends?.find((f) => f.id === id)?.name || state.user2.name;
+  };
 
   const rows = transactions.map((t) => [
-    `"${(t.date || '').replace(/"/g, '""')}"`,
-    `"${(t.time || '').replace(/"/g, '""')}"`,
-    `"${(t.title || '').replace(/"/g, '""')}"`,
-    `"${(t.category || '').replace(/"/g, '""')}"`,
+    escapeCsvCell(t.date),
+    escapeCsvCell(t.time),
+    escapeCsvCell(t.title),
+    escapeCsvCell(t.category),
     (t.amount || 0).toFixed(2),
-    `"${getUserName(t.paidBy).replace(/"/g, '""')}"`,
+    escapeCsvCell(getUserName(t.paidBy)),
     (t.payerOwedAmount || 0).toFixed(2),
-    `"${(t.splitType || '').replace(/"/g, '""')}"`,
-    `"${(t.note || '').replace(/"/g, '""')}"`,
+    escapeCsvCell(t.splitType),
+    escapeCsvCell(t.note),
   ]);
 
   // Include UTF-8 BOM for flawless Excel opening
