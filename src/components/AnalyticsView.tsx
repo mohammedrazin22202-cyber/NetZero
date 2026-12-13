@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AppState, Category } from '../types';
 import { CATEGORIES } from '../utils/categories';
-import { formatMoney } from '../utils/formatters';
+import { formatMoney, getLocalDateString } from '../utils/formatters';
 import { InteractiveChartsHub } from './charts/InteractiveChartsHub';
 import { PrintableStatement } from './PrintableStatement';
 import { buildXlsxWorkbook } from '../utils/xlsxExport';
@@ -141,7 +141,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ state, onUpdateBud
       const a = document.createElement('a');
       a.href = url;
       const friendSlug = (friend.name || 'ledger').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-      a.download = `netzero-trading-pnl-${friendSlug}-${new Date().toISOString().slice(0, 10)}.xlsx`;
+      a.download = `netzero-trading-pnl-${friendSlug}-${getLocalDateString()}.xlsx`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);

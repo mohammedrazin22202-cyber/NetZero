@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { AppState, RecurringExpense, Category, SplitType } from '../types';
 import { CATEGORIES } from '../utils/categories';
-import { formatMoney } from '../utils/formatters';
+import { formatMoney, getLocalDateString } from '../utils/formatters';
 import { triggerHaptic } from '../utils/haptics';
 import { X, Plus, Trash2, Check, RefreshCw } from 'lucide-react';
 
@@ -46,7 +46,7 @@ export const RecurringExpensesModal: React.FC<RecurringExpensesModalProps> = ({
   if (!isOpen) return null;
 
   const currentFriend = activePartner;
-  const currentMonthKey = new Date().toISOString().slice(0, 7); // "YYYY-MM"
+  const currentMonthKey = getLocalDateString().slice(0, 7); // "YYYY-MM"
 
   const friendRecurring = state.recurringExpenses.filter(
     (r) => r.friendId === state.selectedFriendId

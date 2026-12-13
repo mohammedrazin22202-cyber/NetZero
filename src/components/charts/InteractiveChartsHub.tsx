@@ -12,6 +12,7 @@ import { DayOfWeekChart } from './DayOfWeekChart';
 import { WaterfallBalanceChart } from './WaterfallBalanceChart';
 import { ScatterBubbleChart } from './ScatterBubbleChart';
 import { triggerHaptic } from '../../utils/haptics';
+import { getLocalDateString } from '../../utils/formatters';
 import { ChevronDown, Check, Filter, BarChart } from 'lucide-react';
 
 interface InteractiveChartsHubProps {
@@ -71,7 +72,7 @@ export const InteractiveChartsHub: React.FC<InteractiveChartsHubProps> = ({ stat
     if (timeframe === '30days') {
       const thirtyDaysAgo = new Date();
       thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-      const threshold = thirtyDaysAgo.toISOString().slice(0, 10);
+      const threshold = getLocalDateString(thirtyDaysAgo);
       return allExpenses.filter((t) => t.date && t.date >= threshold);
     }
 

@@ -1002,9 +1002,9 @@ export function App() {
 
   const handleLogRecurring = (expense: RecurringExpense) => {
     const now = new Date();
-    const currentMonthKey = now.toISOString().slice(0, 7);
-    const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const dateStr = getLocalDateString(now);
+    const currentMonthKey = dateStr.slice(0, 7);
+    const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
     const owedAmount =
       expense.splitType === 'equal_split'
