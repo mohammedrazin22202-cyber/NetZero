@@ -1,7 +1,7 @@
 import React from 'react';
 import { AppState, Category, Transaction } from '../types';
 import { CATEGORIES } from '../utils/categories';
-import { calculateBalance, formatDate, formatMoney } from '../utils/formatters';
+import { calculateBalance, formatDate, formatMoney, resolveActiveUsers } from '../utils/formatters';
 
 interface PrintableStatementProps {
   state: AppState;
@@ -51,8 +51,7 @@ export function getTxStatusLabel(t: Transaction): string {
 }
 
 export function computeStatementData(state: AppState) {
-  const activeUser = state.activeUserId === state.user1.id ? state.user1 : state.user2;
-  const friend = state.activeUserId === state.user1.id ? state.user2 : state.user1;
+  const { activeUser, friend } = resolveActiveUsers(state);
   const activeName = activeUser.name.split(' ')[0] || 'You';
   const friendName = friend.name.split(' ')[0] || 'Friend';
 

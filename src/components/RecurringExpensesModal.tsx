@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { AppState, RecurringExpense, Category, SplitType } from '../types';
 import { CATEGORIES } from '../utils/categories';
-import { formatMoney, getLocalDateString } from '../utils/formatters';
+import { formatMoney, getLocalDateString, resolveActiveUsers } from '../utils/formatters';
 import { triggerHaptic } from '../utils/haptics';
 import { X, Plus, Trash2, Check, RefreshCw } from 'lucide-react';
 
@@ -22,8 +22,7 @@ export const RecurringExpensesModal: React.FC<RecurringExpensesModalProps> = ({
   onDeleteRecurring,
   onLogRecurring,
 }) => {
-  const activeUser = state.activeUserId === state.user1.id ? state.user1 : state.user2;
-  const activePartner = state.activeUserId === state.user1.id ? state.user2 : state.user1;
+  const { activeUser, friend: activePartner } = resolveActiveUsers(state);
 
   const [isAdding, setIsAdding] = useState(false);
   const [title, setTitle] = useState('');

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AppState, Category } from '../types';
 import { CATEGORIES } from '../utils/categories';
-import { formatMoney, getLocalDateString } from '../utils/formatters';
+import { formatMoney, getLocalDateString, resolveActiveUsers } from '../utils/formatters';
 import { InteractiveChartsHub } from './charts/InteractiveChartsHub';
 import { PrintableStatement } from './PrintableStatement';
 import { buildXlsxWorkbook } from '../utils/xlsxExport';
@@ -28,9 +28,8 @@ interface AnalyticsViewProps {
 }
 
 export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ state, onUpdateBudget }) => {
-  const activeUser = state.activeUserId === state.user1.id ? state.user1 : state.user2;
-  const friend = state.activeUserId === state.user1.id ? state.user2 : state.user1;
-  const currentFriendId = state.selectedFriendId || state.user2.id;
+  const { activeUser, friend } = resolveActiveUsers(state);
+  const currentFriendId = state.selectedFriendId || friend.id;
 
   const currentBudget = state.monthlyBudgets?.[currentFriendId] || 0;
   const [isEditingBudget, setIsEditingBudget] = useState(false);

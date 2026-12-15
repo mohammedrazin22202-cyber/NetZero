@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { AppState } from '../types';
-import { calculateBalance, generateWhatsAppMessage } from '../utils/formatters';
+import { calculateBalance, generateWhatsAppMessage, resolveActiveUsers } from '../utils/formatters';
 import { X, Copy, Check, MessageSquare, ExternalLink } from 'lucide-react';
 
 interface ShareModalProps {
@@ -22,8 +22,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({ isOpen, onClose, state }
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  const activeUser = state.activeUserId === state.user1.id ? state.user1 : state.user2;
-  const friend = state.activeUserId === state.user1.id ? state.user2 : state.user1;
+  const { activeUser, friend } = resolveActiveUsers(state);
 
   const { netBalance } = calculateBalance(state.transactions, activeUser.id, friend.id);
 

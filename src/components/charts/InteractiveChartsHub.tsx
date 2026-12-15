@@ -12,7 +12,7 @@ import { DayOfWeekChart } from './DayOfWeekChart';
 import { WaterfallBalanceChart } from './WaterfallBalanceChart';
 import { ScatterBubbleChart } from './ScatterBubbleChart';
 import { triggerHaptic } from '../../utils/haptics';
-import { getLocalDateString } from '../../utils/formatters';
+import { getLocalDateString, resolveActiveUsers } from '../../utils/formatters';
 import { ChevronDown, Check, Filter, BarChart } from 'lucide-react';
 
 interface InteractiveChartsHubProps {
@@ -36,8 +36,7 @@ export const InteractiveChartsHub: React.FC<InteractiveChartsHubProps> = ({ stat
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const activeUser = state.activeUserId === state.user1.id ? state.user1 : state.user2;
-  const friend = state.activeUserId === state.user1.id ? state.user2 : state.user1;
+  const { activeUser, friend } = resolveActiveUsers(state);
 
   // Filter transactions by timeframe (excluding settlements, loans, and unapproved transactions)
   const isApprovedExpense = (t: any) => {

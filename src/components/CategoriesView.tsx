@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Filter, Trash2, PieChart as PieChartIcon, RotateCcw } from 'lucide-react';
 import { AppState, Category, Transaction } from '../types';
 import { CATEGORIES } from '../utils/categories';
-import { formatMoney } from '../utils/formatters';
+import { formatMoney, resolveActiveUsers } from '../utils/formatters';
 import { triggerHaptic } from '../utils/haptics';
 
 interface CategoriesViewProps {
@@ -139,7 +139,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
     setSelectedCat((prev) => (prev === catId ? 'all' : catId));
   };
 
-  const partner = state.activeUserId === state.user2.id ? state.currentUser : state.user2;
+  const { activeUser, friend: partner } = resolveActiveUsers(state);
   const partnerName = partner.name.replace(/\s*\([Bb]estie\)/gi, '').trim() || 'Friend';
 
   return (
@@ -377,7 +377,7 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                     {tx.title}
                   </span>
                   <span className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                    {tx.date} • Paid by {tx.paidBy === state.activeUserId ? 'You' : partnerName}
+                    {tx.date} • Paid by {tx.paidBy === activeUser.id ? 'You' : partnerName}
                   </span>
                 </div>
               </div>

@@ -1,7 +1,7 @@
 import React from 'react';
 import { CheckCircle2, Share2, Sparkles, Trash2 } from 'lucide-react';
 import { AppState, Transaction } from '../types';
-import { calculateBalance, formatDate, formatMoney } from '../utils/formatters';
+import { calculateBalance, formatDate, formatMoney, resolveActiveUsers } from '../utils/formatters';
 
 interface SettlementsViewProps {
   state: AppState;
@@ -20,8 +20,7 @@ export const SettlementsView: React.FC<SettlementsViewProps> = ({
   onSelectTransaction,
   onDeleteTransaction,
 }) => {
-  const activeUser = state.activeUserId === state.user1.id ? state.user1 : state.user2;
-  const friend = state.activeUserId === state.user1.id ? state.user2 : state.user1;
+  const { activeUser, friend } = resolveActiveUsers(state);
 
   const { netBalance, owedToActiveUser, owedByActiveUser, settledTotal } = calculateBalance(
     state.transactions,

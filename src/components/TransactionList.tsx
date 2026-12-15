@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { AppState, Transaction } from '../types';
 import { CATEGORIES } from '../utils/categories';
-import { formatDate, formatMoney } from '../utils/formatters';
+import { formatDate, formatMoney, resolveActiveUsers } from '../utils/formatters';
 import { Search, Edit2, Trash2, ArrowUpRight, ArrowDownLeft, CheckCircle2, X, Camera } from 'lucide-react';
 
 interface TransactionListProps {
@@ -39,8 +39,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [viewingReceipt]);
 
-  const activeUser = state.activeUserId === state.user1.id ? state.user1 : state.user2;
-  const friend = state.activeUserId === state.user1.id ? state.user2 : state.user1;
+  const { activeUser, friend } = resolveActiveUsers(state);
 
   // Filtered and sorted list
   const filtered = useMemo(() => {

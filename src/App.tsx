@@ -665,10 +665,13 @@ export function App() {
   // Toggle user perspective
   const handleTogglePerspective = () => {
     triggerHaptic('light');
-    setState((prev) => ({
-      ...prev,
-      activeUserId: prev.activeUserId === prev.currentUser.id ? prev.user2.id : prev.currentUser.id,
-    }));
+    setState((prev) => {
+      const { activeUser: prevActive, friend: prevFriend } = resolveActiveUsers(prev);
+      return {
+        ...prev,
+        activeUserId: prevActive.id === prev.currentUser.id ? prevFriend.id : prev.currentUser.id,
+      };
+    });
   };
 
   const handleToggleTheme = () => {
