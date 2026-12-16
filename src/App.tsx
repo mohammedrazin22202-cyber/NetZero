@@ -365,9 +365,25 @@ export function App() {
     });
   };
 
+  const closeAllModals = () => {
+    setIsAddOpen(false);
+    setEditingTransaction(null);
+    setIsSettleOpen(false);
+    setIsShareOpen(false);
+    setIsSettingsOpen(false);
+    setIsShortcutsOpen(false);
+    setIsProOpen(false);
+    setIsAddFriendOpen(false);
+    setIsRecurringOpen(false);
+    setIsBalanceInfoOpen(false);
+    setIsNotificationsOpen(false);
+    setIsMobileSidebarOpen(false);
+  };
+
   const handleLockApp = () => {
     sessionStorage.removeItem('netzero_session_id');
     sessionStorage.removeItem('netzero_session_user_id');
+    closeAllModals();
     setSessionTerminatedReason(null);
     setIsAuthenticated(false);
     triggerHaptic('medium');
@@ -393,6 +409,7 @@ export function App() {
       triggerHaptic('warning');
       sessionStorage.removeItem('netzero_session_id');
       sessionStorage.removeItem('netzero_session_user_id');
+      closeAllModals();
       setIsAuthenticated(false);
       setSessionTerminatedReason(
         'You were automatically logged out because your account was logged into on another device or window.'
@@ -456,15 +473,7 @@ export function App() {
         triggerHaptic('warning');
         sessionStorage.removeItem('netzero_session_id');
         sessionStorage.removeItem('netzero_session_user_id');
-        setIsAddOpen(false);
-        setIsSettleOpen(false);
-        setIsSettingsOpen(false);
-        setIsShortcutsOpen(false);
-        setIsProOpen(false);
-        setIsAddFriendOpen(false);
-        setIsRecurringOpen(false);
-        setIsBalanceInfoOpen(false);
-        setIsNotificationsOpen(false);
+        closeAllModals();
         setIsAuthenticated(false);
         setSessionTerminatedReason(
           'Your session was automatically locked after 3 minutes of inactivity to protect your account.'
@@ -1127,12 +1136,19 @@ export function App() {
 
   // Keyboard Shortcuts (Ctrl+K for search, custom bindings for actions)
   useEffect(() => {
+    if (!isAuthenticated) return;
+
     const handleKeyDown = (e: KeyboardEvent) => {
       // Global search focus: Ctrl+K or Cmd+K
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         const searchInput = document.getElementById('topbar-global-search') as HTMLInputElement | null;
         if (searchInput) searchInput.focus();
+        return;
+      }
+
+      // Do not intercept browser/OS modifier shortcuts (e.g. Ctrl+T, Ctrl+P, Ctrl+N)
+      if (e.ctrlKey || e.metaKey || e.altKey) {
         return;
       }
 
@@ -1144,17 +1160,7 @@ export function App() {
         if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA')) {
           activeEl.blur();
         }
-        setIsAddOpen(false);
-        setIsSettleOpen(false);
-        setIsShareOpen(false);
-        setIsSettingsOpen(false);
-        setIsShortcutsOpen(false);
-        setIsProOpen(false);
-        setIsAddFriendOpen(false);
-        setIsRecurringOpen(false);
-        setIsBalanceInfoOpen(false);
-        setIsNotificationsOpen(false);
-        setIsMobileSidebarOpen(false);
+        closeAllModals();
         return;
       }
 
@@ -1189,7 +1195,7 @@ export function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [state.shortcuts, state.transactions, state.user1.id, state.user2.id]);
+  }, [isAuthenticated, state.shortcuts]);
 
   // Period-filtered transactions driven by GreetingRow selector
   const periodTransactions = useMemo(() => {
