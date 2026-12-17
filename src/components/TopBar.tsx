@@ -1,6 +1,7 @@
 import React from 'react';
 import { Search, Bell, ChevronDown, Moon, Lock, KeyRound, Menu, X } from 'lucide-react';
 import { UserProfile } from '../types';
+import { useThemeSquash } from '../hooks/useThemeSquash';
 
 interface TopBarProps {
   currentUser: UserProfile;
@@ -35,6 +36,8 @@ export const TopBar: React.FC<TopBarProps> = ({
   hasUnreadNotifications = true,
   dbStatus = 'checking',
 }) => {
+  const { squashCount, buttonSquashClass, iconSquashClass } = useThemeSquash(theme);
+
   return (
     <header className="w-full flex items-center justify-between gap-2.5 sm:gap-4 py-2 select-none print:hidden relative z-30">
       <div className="flex items-center gap-2.5 flex-1 min-w-0 max-w-[460px]">
@@ -154,21 +157,28 @@ export const TopBar: React.FC<TopBarProps> = ({
         <button
           type="button"
           onClick={onToggleTheme}
+          aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          aria-pressed={theme === 'dark'}
           title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-          className={`w-10 h-10 rounded-full flex items-center justify-center transition-all active:scale-95 ${
+          className={`w-10 h-10 rounded-full flex items-center justify-center transition-[background-color,border-color,box-shadow,color,transform] duration-200 theme-toggle-squash-press ${buttonSquashClass} ${
             theme === 'dark'
               ? 'bg-[#150d27]/90 border border-purple-500/30 text-amber-400 hover:text-amber-300 hover:border-amber-400/60 shadow-[0_0_15px_rgba(251,191,36,0.3)]'
               : 'bg-[#fff4ed] border border-[#fed7aa] text-[#f97316] hover:text-[#ea580c] hover:border-[#fb923c] shadow-[0_0_15px_rgba(251,146,60,0.35)]'
           }`}
         >
-          {theme === 'dark' ? (
-            <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5 text-amber-400">
-              <circle cx="12" cy="12" r="4.5" fill="#fbbf24" />
-              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-          ) : (
-            <Moon className="w-5 h-5 text-[#f97316] stroke-[2] fill-[#fed7aa]/50" />
-          )}
+          <span
+            key={squashCount}
+            className={`inline-flex items-center justify-center ${iconSquashClass}`}
+          >
+            {theme === 'dark' ? (
+              <svg viewBox="0 0 24 24" fill="none" className="w-5 h-5 text-amber-400">
+                <circle cx="12" cy="12" r="4.5" fill="#fbbf24" />
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+            ) : (
+              <Moon className="w-5 h-5 text-[#f97316] stroke-[2] fill-[#fed7aa]/50" />
+            )}
+          </span>
         </button>
 
         {/* Profile Avatar Dropdown */}

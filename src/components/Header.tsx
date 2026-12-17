@@ -1,6 +1,7 @@
 import React from 'react';
 import { AppState, UserProfile } from '../types';
 import { FriendSelector } from './FriendSelector';
+import { useThemeSquash } from '../hooks/useThemeSquash';
 import { ArrowLeftRight, Settings, BarChart3, Receipt, Moon, Sun, Repeat } from 'lucide-react';
 
 interface HeaderProps {
@@ -28,6 +29,7 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const activeUser = state.activeUserId === state.user1.id ? state.user1 : state.user2;
   const otherUser = state.activeUserId === state.user1.id ? state.user2 : state.user1;
+  const { squashCount, buttonSquashClass, iconSquashClass } = useThemeSquash(state.theme);
 
   return (
     <header className="sticky top-0 z-40 w-full backdrop-blur-xl bg-white/85 dark:bg-slate-900/80 border-b border-slate-200/90 dark:border-slate-800/80 px-4 py-3 transition-colors">
@@ -105,15 +107,23 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Dark / Light toggle */}
           <button
+            type="button"
             onClick={onToggleTheme}
-            className="p-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-transparent transition-all"
+            aria-label={state.theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            aria-pressed={state.theme === 'dark'}
+            className={`p-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-transparent transition-[background-color,border-color,color,transform] duration-200 theme-toggle-squash-press ${buttonSquashClass}`}
             title="Toggle theme (Press T)"
           >
-            {state.theme === 'dark' ? (
-              <Sun className="w-4 h-4 text-amber-400" />
-            ) : (
-              <Moon className="w-4 h-4 text-slate-700" />
-            )}
+            <span
+              key={squashCount}
+              className={`inline-flex items-center justify-center ${iconSquashClass}`}
+            >
+              {state.theme === 'dark' ? (
+                <Sun className="w-4 h-4 text-amber-400" />
+              ) : (
+                <Moon className="w-4 h-4 text-slate-700" />
+              )}
+            </span>
           </button>
 
           {/* Settings Modal */}
