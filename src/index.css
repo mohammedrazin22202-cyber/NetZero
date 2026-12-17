@@ -328,6 +328,61 @@ html:not(.dark) .ambient-neon-bg {
   to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes themeToggleSquashA {
+  0% { transform: scale(1, 1); }
+  18% { transform: scale(1.24, 0.76); }
+  44% { transform: scale(0.84, 1.18); }
+  68% { transform: scale(1.08, 0.93); }
+  86% { transform: scale(0.97, 1.03); }
+  100% { transform: scale(1, 1); }
+}
+
+@keyframes themeToggleSquashB {
+  0% { transform: scale(1, 1); }
+  18% { transform: scale(1.24, 0.76); }
+  44% { transform: scale(0.84, 1.18); }
+  68% { transform: scale(1.08, 0.93); }
+  86% { transform: scale(0.97, 1.03); }
+  100% { transform: scale(1, 1); }
+}
+
+@keyframes themeIconSquash {
+  0% { transform: scale(0.65, 1.25) rotate(-30deg); opacity: 0.55; }
+  38% { transform: scale(1.22, 0.8) rotate(12deg); opacity: 1; }
+  68% { transform: scale(0.93, 1.08) rotate(-4deg); }
+  100% { transform: scale(1, 1) rotate(0deg); }
+}
+
+.animate-theme-squash-a {
+  animation: themeToggleSquashA 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: center;
+}
+
+.animate-theme-squash-b {
+  animation: themeToggleSquashB 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: center;
+}
+
+.animate-theme-icon-squash {
+  animation: themeIconSquash 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: center;
+}
+
+.theme-toggle-squash-press:active {
+  transform: scale(1.14, 0.84);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-theme-squash-a,
+  .animate-theme-squash-b,
+  .animate-theme-icon-squash {
+    animation: none;
+  }
+  .theme-toggle-squash-press:active {
+    transform: none;
+  }
+}
+
 .animate-fadeIn {
   animation: fadeIn 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
