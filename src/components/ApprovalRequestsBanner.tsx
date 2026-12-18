@@ -4,6 +4,7 @@ import { triggerHaptic } from '../utils/haptics';
 import { triggerConfetti } from '../utils/confetti';
 import { AlertCircle, Clock, Check, X, ShieldAlert, FastForward, CheckCircle2, XCircle, Trash2 } from 'lucide-react';
 import { formatMoney } from '../utils/formatters';
+import { HoldToConfirmButton } from './HoldToConfirmButton';
 
 interface ApprovalRequestsBannerProps {
   transactions: Transaction[];
@@ -98,14 +99,18 @@ export const ApprovalRequestsBanner: React.FC<ApprovalRequestsBannerProps> = ({
                 </div>
 
                 <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => onApproveDeletion?.(t.id)}
-                    className="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-rose-600/30 transition-all hover:scale-105 active:scale-95"
+                  <HoldToConfirmButton
+                    variant="pill"
+                    label="Approve Deletion"
+                    holdingLabel="Hold to Delete..."
+                    hintText="Hold to confirm deletion"
+                    onConfirm={() => onApproveDeletion?.(t.id)}
+                    progressClassName="bg-white/25"
+                    className="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-rose-600/30 transition-all hover:scale-105"
+                    title="Hold to permanently delete this transaction"
                   >
                     <Check className="w-3.5 h-3.5 stroke-[3]" />
-                    <span>Approve Deletion</span>
-                  </button>
+                  </HoldToConfirmButton>
                   <button
                     type="button"
                     onClick={() => onRejectDeletion?.(t.id)}

@@ -13,6 +13,7 @@ import {
   Trash2,
   HandCoins,
 } from 'lucide-react';
+import { HoldToConfirmButton } from './HoldToConfirmButton';
 
 interface AddTransactionModalProps {
   isOpen: boolean;
@@ -891,18 +892,20 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
         {/* Footer Actions */}
         <div className="px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/90 flex items-center justify-between gap-2.5">
           {editingTransaction && onDelete ? (
-            <button
-              type="button"
-              onClick={() => {
+            <HoldToConfirmButton
+              variant="pill"
+              label="Delete"
+              holdingLabel="Hold..."
+              hintText="Hold to delete"
+              onConfirm={() => {
                 onDelete(editingTransaction.id);
                 onClose();
               }}
               className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40 text-xs font-semibold border border-rose-200 dark:border-rose-500/30 transition-colors"
-              title="Delete this transaction"
+              title="Hold to delete this transaction"
             >
               <Trash2 className="w-4 h-4" />
-              <span>Delete</span>
-            </button>
+            </HoldToConfirmButton>
           ) : (
             <div />
           )}

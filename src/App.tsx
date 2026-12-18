@@ -14,7 +14,7 @@ import {
   getSyncGeneration,
   bumpSyncGeneration,
 } from './utils/api';
-import { getLocalDateString, calculateBalance, formatMoney, resolveActiveUsers } from './utils/formatters';
+import { getLocalDateString, calculateBalance, resolveActiveUsers } from './utils/formatters';
 import { CATEGORIES } from './utils/categories';
 import { triggerConfetti } from './utils/confetti';
 import { triggerHaptic } from './utils/haptics';
@@ -834,55 +834,40 @@ export function App() {
       targetTx.approvalRequestedBy === activeUser.id;
 
     if (isUnapprovedByMe) {
-      if (window.confirm(`Withdraw and delete your pending transaction "${targetTx.title}"?`)) {
-        const useTargeted = !isCloudSyncBusy();
-        applyTxUpdate((txs) => txs.filter((t) => t.id !== id), useTargeted);
-        approveTransactionDeletionInCloud(id);
-        triggerHaptic('light');
-      }
+      const useTargeted = !isCloudSyncBusy();
+      applyTxUpdate((txs) => txs.filter((t) => t.id !== id), useTargeted);
+      approveTransactionDeletionInCloud(id);
+      triggerHaptic('light');
       return;
     }
 
     // Case 3: Mutual transaction (approved, settled, or created by partner) -> MUST require friend's approval
-    const isSettlement = targetTx.isSettlement || targetTx.category === 'settlement';
-    const confirmMessage = isSettlement
-      ? `Deleting this settlement for "${targetTx.title}" (${formatMoney(targetTx.amount, state.currency)}) requires confirmation from ${partnerName}.\n\nSend deletion approval request to ${partnerName}?`
-      : `Deleting "${targetTx.title}" (${formatMoney(targetTx.amount, state.currency)}) requires confirmation from ${partnerName}.\n\nSend deletion approval request to ${partnerName}?`;
+    const useTargeted = !isCloudSyncBusy();
+    applyTxUpdate(
+      (txs) =>
+        txs.map((t) =>
+          t.id === id
+            ? {
+                ...t,
+                deletionStatus: 'pending_deletion' as const,
+                deletionRequestedBy: activeUser.id,
+                deletionRespondentId: activePartner.id,
+              }
+            : t
+        ),
+      useTargeted
+    );
 
-    if (window.confirm(confirmMessage)) {
-      const useTargeted = !isCloudSyncBusy();
-      applyTxUpdate(
-        (txs) =>
-          txs.map((t) =>
-            t.id === id
-              ? {
-                  ...t,
-                  deletionStatus: 'pending_deletion' as const,
-                  deletionRequestedBy: activeUser.id,
-                  deletionRespondentId: activePartner.id,
-                }
-              : t
-          ),
-        useTargeted
-      );
+    requestTransactionDeletionInCloud(id, {
+      deletionRequestedBy: activeUser.id,
+      deletionRespondentId: activePartner.id,
+    });
 
-      requestTransactionDeletionInCloud(id, {
-        deletionRequestedBy: activeUser.id,
-        deletionRespondentId: activePartner.id,
-      });
-
-      triggerHaptic('medium');
-    }
+    triggerHaptic('medium');
   };
 
   // Approve deletion (permanently remove record from ledger and cluster)
   const handleApproveDeletion = (id: string) => {
-    const targetTx = state.transactions.find((t) => t.id === id);
-    const title = targetTx ? `"${targetTx.title}"` : 'this transaction';
-    if (!window.confirm(`Permanently delete ${title}? Both parties' ledgers will be updated.`)) {
-      return;
-    }
-
     const useTargeted = !isCloudSyncBusy();
     applyTxUpdate((txs) => txs.filter((t) => t.id !== id), useTargeted);
 
@@ -911,35 +896,32 @@ export function App() {
 
   // Delete friend and all their data
   const handleDeleteFriend = (friendId: string) => {
-    const friendToDelete = state.friends.find((f) => f.id === friendId) || state.user2;
-    if (window.confirm(`Are you sure you want to delete ${friendToDelete.name} and all their transactions? This cannot be undone.`)) {
-      setState((prev) => {
-        const remainingFriends = prev.friends.filter((f) => f.id !== friendId);
-        const newFriends = remainingFriends.length > 0 ? remainingFriends : [
-          {
-            id: 'user_' + Date.now(),
-            name: 'Friend',
-            avatar: 'F',
-            color: 'purple',
-          }
-        ];
-        const nextActiveFriend = newFriends[0];
-        const updatedFriendTxs = { ...prev.friendTransactions };
-        delete updatedFriendTxs[friendId];
-        const nextTxs = updatedFriendTxs[nextActiveFriend.id] || [];
+    setState((prev) => {
+      const remainingFriends = prev.friends.filter((f) => f.id !== friendId);
+      const newFriends = remainingFriends.length > 0 ? remainingFriends : [
+        {
+          id: 'user_' + Date.now(),
+          name: 'Friend',
+          avatar: 'F',
+          color: 'purple',
+        }
+      ];
+      const nextActiveFriend = newFriends[0];
+      const updatedFriendTxs = { ...prev.friendTransactions };
+      delete updatedFriendTxs[friendId];
+      const nextTxs = updatedFriendTxs[nextActiveFriend.id] || [];
 
-        return {
-          ...prev,
-          friends: newFriends,
-          selectedFriendId: nextActiveFriend.id,
-          user2: nextActiveFriend,
-          transactions: nextTxs,
-          friendTransactions: updatedFriendTxs,
-          activeUserId: prev.currentUser.id,
-        };
-      });
-      triggerHaptic('medium');
-    }
+      return {
+        ...prev,
+        friends: newFriends,
+        selectedFriendId: nextActiveFriend.id,
+        user2: nextActiveFriend,
+        transactions: nextTxs,
+        friendTransactions: updatedFriendTxs,
+        activeUserId: prev.currentUser.id,
+      };
+    });
+    triggerHaptic('medium');
   };
 
   // Record a settlement
@@ -1087,21 +1069,19 @@ export function App() {
 
   // Clear all data
   const handleClearAll = () => {
-    if (window.confirm('Clear all transactions with this friend? This cannot be undone.')) {
-      setState((prev) => {
-        const activeFriendId = prev.selectedFriendId || prev.user2.id;
-        return {
-          ...prev,
-          transactions: [],
-          friendTransactions: {
-            ...prev.friendTransactions,
-            [activeFriendId]: [],
-          },
-        };
-      });
-      setIsSettingsOpen(false);
-      triggerHaptic('medium');
-    }
+    setState((prev) => {
+      const activeFriendId = prev.selectedFriendId || prev.user2.id;
+      return {
+        ...prev,
+        transactions: [],
+        friendTransactions: {
+          ...prev.friendTransactions,
+          [activeFriendId]: [],
+        },
+      };
+    });
+    setIsSettingsOpen(false);
+    triggerHaptic('medium');
   };
 
   const handleUpdateState = (partial: Partial<AppState>) => {

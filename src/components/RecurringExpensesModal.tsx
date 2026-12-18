@@ -4,6 +4,7 @@ import { CATEGORIES } from '../utils/categories';
 import { formatMoney, getLocalDateString, resolveActiveUsers } from '../utils/formatters';
 import { triggerHaptic } from '../utils/haptics';
 import { X, Plus, Trash2, Check, RefreshCw } from 'lucide-react';
+import { HoldToConfirmButton } from './HoldToConfirmButton';
 
 interface RecurringExpensesModalProps {
   isOpen: boolean;
@@ -291,18 +292,15 @@ export const RecurringExpensesModal: React.FC<RecurringExpensesModalProps> = ({
                         <span>{isLoggedThisMonth ? 'Logged' : 'Log Now'}</span>
                       </button>
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (window.confirm(`Delete recurring bill "${item.title}"?`)) {
-                            onDeleteRecurring(item.id);
-                          }
-                        }}
+                      <HoldToConfirmButton
+                        variant="icon"
+                        onConfirm={() => onDeleteRecurring(item.id)}
                         className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 transition-colors"
-                        title="Delete recurring bill"
+                        title={`Hold to delete recurring bill "${item.title}"`}
+                        hintText="Hold to delete"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      </HoldToConfirmButton>
                     </div>
                   </div>
                 );

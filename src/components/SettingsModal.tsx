@@ -4,6 +4,7 @@ import { SUPPORTED_CURRENCIES, DEFAULT_CURRENCY } from '../utils/currencies';
 import { exportToCSV, stripBestieSuffix } from '../utils/storage';
 import { getLocalDateString } from '../utils/formatters';
 import { QRCodeDisplay } from './QRCodeDisplay';
+import { HoldToConfirmButton } from './HoldToConfirmButton';
 import { X, Download, Upload, RotateCcw, Trash2, Check, Smartphone, User, AlertCircle, Keyboard, Lock, KeyRound, Sparkles, QrCode, Clock } from 'lucide-react';
 import { triggerHaptic } from '../utils/haptics';
 
@@ -546,18 +547,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </h4>
                   <div className="flex items-center gap-2">
                     {onDeleteFriend && (
-                      <button
-                        type="button"
-                        onClick={() => {
+                      <HoldToConfirmButton
+                        variant="pill"
+                        label="Delete"
+                        holdingLabel="Hold..."
+                        hintText="Hold to delete"
+                        holdDurationMs={1150}
+                        onConfirm={() => {
                           onDeleteFriend(u2.id);
                           onClose();
                         }}
-                        className="flex items-center gap-1 text-[11px] text-rose-500 hover:text-rose-600 hover:underline"
-                        title={`Delete ${u2.name}`}
+                        className="flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold text-rose-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
+                        title={`Hold to delete ${u2.name}`}
                       >
                         <Trash2 className="w-3 h-3" />
-                        <span>Delete</span>
-                      </button>
+                      </HoldToConfirmButton>
                     )}
                     {state.friends && state.friends.length > 1 && (
                       <span className="text-[10px] text-slate-400">
@@ -963,13 +967,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Load Demo Data</span>
                   </button>
-                  <button
-                    onClick={onClearAll}
-                    className="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-xs font-medium text-rose-600 dark:text-rose-400 border border-rose-500/20 transition-colors"
+                  <HoldToConfirmButton
+                    variant="pill"
+                    label="Clear All Data"
+                    holdingLabel="Hold to Clear..."
+                    hintText="Hold to clear all"
+                    holdDurationMs={1250}
+                    onConfirm={onClearAll}
+                    wrapperClassName="flex-1"
+                    className="w-full flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-xs font-medium text-rose-600 dark:text-rose-400 border border-rose-500/20 transition-colors"
+                    title="Hold to clear all transactions with this friend"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
-                    <span>Clear All Data</span>
-                  </button>
+                  </HoldToConfirmButton>
                 </div>
               </div>
 

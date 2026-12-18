@@ -3,6 +3,7 @@ import { AppState, Transaction } from '../types';
 import { CATEGORIES } from '../utils/categories';
 import { formatDate, formatMoney, resolveActiveUsers } from '../utils/formatters';
 import { Search, Edit2, Trash2, ArrowUpRight, ArrowDownLeft, CheckCircle2, X, Camera } from 'lucide-react';
+import { HoldToConfirmButton } from './HoldToConfirmButton';
 
 interface TransactionListProps {
   state: AppState;
@@ -376,7 +377,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({
                   </div>
 
                   {/* Actions Dropdown / Buttons */}
-                  <div className="flex items-center gap-1 opacity-80 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="flex items-center gap-1 opacity-80 sm:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
                     {!isSettlement && (
                       <button
                         onClick={() => onEdit(tx)}
@@ -386,13 +387,15 @@ export const TransactionList: React.FC<TransactionListProps> = ({
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
                     )}
-                    <button
-                      onClick={() => onDelete(tx.id)}
-                      title="Delete transaction"
+                    <HoldToConfirmButton
+                      variant="icon"
+                      onConfirm={() => onDelete(tx.id)}
+                      title="Hold to delete transaction"
+                      hintText="Hold to delete"
                       className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    </HoldToConfirmButton>
                   </div>
                 </div>
               </div>

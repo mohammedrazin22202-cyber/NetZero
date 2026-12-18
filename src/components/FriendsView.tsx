@@ -1,5 +1,6 @@
 import React from 'react';
 import { UserPlus, CheckCircle2, Share2, ArrowRight, UserCheck, Trash2 } from 'lucide-react';
+import { HoldToConfirmButton } from './HoldToConfirmButton';
 import { AppState } from '../types';
 import { calculateBalance, formatMoney } from '../utils/formatters';
 
@@ -171,14 +172,16 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                   <span>Ledger</span>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => onDeleteFriend(friend.id)}
+                <HoldToConfirmButton
+                  variant="icon"
+                  holdDurationMs={1150}
+                  onConfirm={() => onDeleteFriend(friend.id)}
                   className="p-2 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
-                  title={`Delete friend ${friend.name}`}
+                  title={`Hold to delete friend ${friend.name}`}
+                  hintText="Hold to delete"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                </button>
+                </HoldToConfirmButton>
               </div>
             </div>
           );

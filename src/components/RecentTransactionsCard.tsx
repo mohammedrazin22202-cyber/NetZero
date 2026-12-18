@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, Utensils, Clapperboard, Car, Receipt, Coffee, ShoppingBag, Trash2, HandCoins, CheckCircle2 } from 'lucide-react';
 import { Transaction, Currency, UserProfile } from '../types';
+import { HoldToConfirmButton } from './HoldToConfirmButton';
 
 interface RecentTransactionsCardProps {
   transactions: Transaction[];
@@ -208,17 +209,15 @@ export const RecentTransactionsCard: React.FC<RecentTransactionsCardProps> = ({
                   </span>
 
                   {onDeleteTransaction && (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onDeleteTransaction(tx.id);
-                      }}
+                    <HoldToConfirmButton
+                      variant="icon"
+                      onConfirm={() => onDeleteTransaction(tx.id)}
                       className="p-1 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 opacity-70 hover:opacity-100 transition-all"
-                      title="Delete transaction"
+                      title="Hold to delete transaction"
+                      hintText="Hold to delete"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    </HoldToConfirmButton>
                   )}
                 </div>
               </div>

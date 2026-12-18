@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Filter, Trash2, PieChart as PieChartIcon, RotateCcw } from 'lucide-react';
+import { HoldToConfirmButton } from './HoldToConfirmButton';
 import { AppState, Category, Transaction } from '../types';
 import { CATEGORIES } from '../utils/categories';
 import { formatMoney, resolveActiveUsers } from '../utils/formatters';
@@ -386,17 +387,15 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
                   {formatMoney(tx.amount, state.currency)}
                 </span>
                 {onDeleteTransaction && (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onDeleteTransaction(tx.id);
-                    }}
+                  <HoldToConfirmButton
+                    variant="icon"
+                    onConfirm={() => onDeleteTransaction(tx.id)}
                     className="p-1 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
-                    title="Delete expense"
+                    title="Hold to delete expense"
+                    hintText="Hold to delete"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  </HoldToConfirmButton>
                 )}
               </div>
             </div>

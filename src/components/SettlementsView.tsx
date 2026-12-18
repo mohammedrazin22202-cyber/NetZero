@@ -1,5 +1,6 @@
 import React from 'react';
 import { CheckCircle2, Share2, Sparkles, Trash2 } from 'lucide-react';
+import { HoldToConfirmButton } from './HoldToConfirmButton';
 import { AppState, Transaction } from '../types';
 import { calculateBalance, formatDate, formatMoney, resolveActiveUsers } from '../utils/formatters';
 
@@ -197,17 +198,15 @@ export const SettlementsView: React.FC<SettlementsViewProps> = ({
                       {formatMoney(tx.amount, state.currency)}
                     </span>
                     {onDeleteTransaction && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onDeleteTransaction(tx.id);
-                        }}
+                      <HoldToConfirmButton
+                        variant="icon"
+                        onConfirm={() => onDeleteTransaction(tx.id)}
                         className="p-1.5 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
-                        title="Delete this settlement record"
+                        title="Hold to delete this settlement record"
+                        hintText="Hold to delete"
                       >
                         <Trash2 className="w-4 h-4" />
-                      </button>
+                      </HoldToConfirmButton>
                     )}
                   </div>
                 </div>
