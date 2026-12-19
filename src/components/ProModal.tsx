@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { X, Crown, Check } from 'lucide-react';
+import { MagneticButton } from './MagneticButton';
 
 interface ProModalProps {
   isOpen: boolean;
@@ -79,21 +80,25 @@ export const ProModal: React.FC<ProModalProps> = ({ isOpen, onClose }) => {
 
         {/* Action Button */}
         <div className="mt-7 flex flex-col gap-2">
-          <button
+          <MagneticButton
             onClick={() => {
               alert('Thank you for choosing NetZero Pro! Premium features unlocked for your session.');
               onClose();
             }}
+            magneticStrength={0.2}
+            magneticMaxOffset={6}
             className="w-full py-3.5 rounded-full btn-neon-cyan font-bold text-sm tracking-wide"
           >
             Upgrade Now • $2.99 / mo
-          </button>
-          <button
+          </MagneticButton>
+          <MagneticButton
             onClick={onClose}
+            magneticStrength={0.18}
+            magneticMaxOffset={5}
             className="w-full py-2.5 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
           >
             Maybe later
-          </button>
+          </MagneticButton>
         </div>
       </div>
     </div>

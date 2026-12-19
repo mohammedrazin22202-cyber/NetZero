@@ -4,6 +4,7 @@ import { CATEGORIES } from '../utils/categories';
 import { formatMoney, getLocalDateString, resolveActiveUsers } from '../utils/formatters';
 import { InteractiveChartsHub } from './charts/InteractiveChartsHub';
 import { PrintableStatement } from './PrintableStatement';
+import { MagneticButton } from './MagneticButton';
 import { buildXlsxWorkbook } from '../utils/xlsxExport';
 import {
   PieChart,
@@ -169,25 +170,29 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ state, onUpdateBud
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <MagneticButton
             type="button"
             onClick={handleExportExcel}
             disabled={isExportingExcel}
+            magneticStrength={0.24}
+            magneticMaxOffset={6}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-300 dark:border-emerald-600/50 bg-emerald-50 dark:bg-emerald-950/50 text-xs font-semibold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 disabled:opacity-60 transition-colors shadow-sm"
             title="Download native Excel Trading & P&L workbook (.xlsx)"
           >
             <FileSpreadsheet className="w-3.5 h-3.5" />
             <span>{isExportingExcel ? 'Exporting...' : 'Excel (.xlsx)'}</span>
-          </button>
-          <button
+          </MagneticButton>
+          <MagneticButton
             type="button"
             onClick={() => window.print()}
+            magneticStrength={0.24}
+            magneticMaxOffset={6}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700/80 transition-colors shadow-sm"
             title="Print or export Excel-style Trading & P&L statement"
           >
             <Printer className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
             <span>Statement</span>
-          </button>
+          </MagneticButton>
         </div>
       </div>
 

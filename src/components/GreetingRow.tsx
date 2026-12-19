@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Calendar, ChevronDown, Check } from 'lucide-react';
 import { triggerHaptic } from '../utils/haptics';
+import { MagneticButton } from './MagneticButton';
 
 interface GreetingRowProps {
   userName: string;
@@ -67,12 +68,14 @@ export const GreetingRow: React.FC<GreetingRowProps> = ({
 
       {/* Period Dropdown Button */}
       <div className="relative shrink-0" ref={dropdownRef}>
-        <button
+        <MagneticButton
           type="button"
           onClick={() => {
             triggerHaptic('light');
             setIsOpen((prev) => !prev);
           }}
+          magneticStrength={0.25}
+          magneticMaxOffset={6}
           className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white dark:bg-[#150d27]/90 border text-slate-900 dark:text-white text-xs font-semibold shadow-[0_2px_10px_rgba(251,146,60,0.12)] dark:shadow-[0_0_12px_rgba(168,85,247,0.18)] transition-all active:scale-95 shrink-0 ${
             isOpen
               ? 'border-[#38bdf8] dark:border-cyan-400 shadow-[0_0_16px_rgba(56,189,248,0.35)] dark:shadow-[0_0_16px_rgba(0,240,255,0.35)]'
@@ -88,7 +91,7 @@ export const GreetingRow: React.FC<GreetingRowProps> = ({
               isOpen ? 'rotate-180 text-[#0284c7] dark:text-cyan-400' : ''
             }`}
           />
-        </button>
+        </MagneticButton>
 
         {/* Dropdown Menu */}
         {isOpen && (

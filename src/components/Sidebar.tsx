@@ -11,6 +11,7 @@ import {
   ArrowRight,
   X
 } from 'lucide-react';
+import { MagneticButton } from './MagneticButton';
 
 export type NavItemKey = 
   | 'dashboard' 
@@ -124,8 +125,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Navigation Items */}
         <nav className="flex flex-col gap-1.5">
           {/* Dashboard */}
-          <button
+          <MagneticButton
             onClick={() => handleSelect('dashboard')}
+            magneticStrength={0.14}
+            magneticMaxOffset={5}
             className={`w-full flex items-center gap-3.5 px-4 py-2.5 rounded-2xl text-sm font-semibold transition-all duration-200 ${
               activeNav === 'dashboard'
                 ? 'nav-pill-active text-purple-950 dark:text-white'
@@ -134,11 +137,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
           >
             <Home className="w-5 h-5 stroke-[2] text-[#0284c7] dark:text-white" />
             <span>Dashboard</span>
-          </button>
+          </MagneticButton>
 
           {/* Friends */}
-          <button
+          <MagneticButton
             onClick={() => handleSelect('friends')}
+            magneticStrength={0.14}
+            magneticMaxOffset={5}
             className={`w-full flex items-center gap-3.5 px-4 py-2 rounded-2xl text-sm font-medium transition-all duration-200 ${
               activeNav === 'friends'
                 ? 'nav-pill-active text-purple-950 dark:text-white'
@@ -147,11 +152,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
           >
             <Users className="w-5 h-5 stroke-[1.8]" />
             <span>Friends</span>
-          </button>
+          </MagneticButton>
 
           {/* Transactions */}
-          <button
+          <MagneticButton
             onClick={() => handleSelect('transactions')}
+            magneticStrength={0.14}
+            magneticMaxOffset={5}
             className={`w-full flex items-center gap-3.5 px-4 py-2 rounded-2xl text-sm font-medium transition-all duration-200 ${
               activeNav === 'transactions'
                 ? 'nav-pill-active text-purple-950 dark:text-white'
@@ -160,11 +167,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
           >
             <ArrowLeftRight className="w-5 h-5 stroke-[1.8]" />
             <span>Transactions</span>
-          </button>
+          </MagneticButton>
 
           {/* Analytics */}
-          <button
+          <MagneticButton
             onClick={() => handleSelect('analytics')}
+            magneticStrength={0.14}
+            magneticMaxOffset={5}
             className={`w-full flex items-center gap-3.5 px-4 py-2 rounded-2xl text-sm font-medium transition-all duration-200 ${
               activeNav === 'analytics'
                 ? 'nav-pill-active text-purple-950 dark:text-white'
@@ -173,11 +182,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
           >
             <BarChart3 className="w-5 h-5 stroke-[1.8]" />
             <span>Analytics</span>
-          </button>
+          </MagneticButton>
 
           {/* Settlements */}
-          <button
+          <MagneticButton
             onClick={() => handleSelect('settlements')}
+            magneticStrength={0.14}
+            magneticMaxOffset={5}
             className={`w-full flex items-center gap-3.5 px-4 py-2 rounded-2xl text-sm font-medium transition-all duration-200 ${
               activeNav === 'settlements'
                 ? 'nav-pill-active text-purple-950 dark:text-white'
@@ -186,14 +197,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
           >
             <CheckCircle2 className="w-5 h-5 stroke-[1.8]" />
             <span>Settlements</span>
-          </button>
+          </MagneticButton>
 
           {/* Spacer */}
           <div className="h-4" />
 
           {/* Categories */}
-          <button
+          <MagneticButton
             onClick={() => handleSelect('categories')}
+            magneticStrength={0.14}
+            magneticMaxOffset={5}
             className={`w-full flex items-center gap-3.5 px-4 py-2 rounded-2xl text-sm font-medium transition-all duration-200 ${
               activeNav === 'categories'
                 ? 'nav-pill-active text-purple-950 dark:text-white'
@@ -202,11 +215,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
           >
             <Tag className="w-5 h-5 stroke-[1.8]" />
             <span>Categories</span>
-          </button>
+          </MagneticButton>
 
           {/* Settings */}
-          <button
+          <MagneticButton
             onClick={() => handleSelect('settings')}
+            magneticStrength={0.14}
+            magneticMaxOffset={5}
             className={`w-full flex items-center gap-3.5 px-4 py-2 rounded-2xl text-sm font-medium transition-all duration-200 ${
               activeNav === 'settings'
                 ? 'nav-pill-active text-purple-950 dark:text-white'
@@ -215,7 +230,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           >
             <Settings className="w-5 h-5 stroke-[1.8]" />
             <span>Settings</span>
-          </button>
+          </MagneticButton>
         </nav>
       </div>
 
@@ -235,16 +250,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         </div>
 
-        <button
+        <MagneticButton
           onClick={() => {
             onOpenUpgrade?.();
             onCloseMobile?.();
           }}
+          magneticStrength={0.22}
+          magneticMaxOffset={7}
           className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-full btn-neon-cyan font-bold text-xs uppercase tracking-wider"
         >
           <span>Upgrade</span>
           <ArrowRight className="w-4 h-4 stroke-[2.5]" />
-        </button>
+        </MagneticButton>
       </div>
     </aside>
     </>

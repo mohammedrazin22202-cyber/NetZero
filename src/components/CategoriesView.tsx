@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Filter, Trash2, PieChart as PieChartIcon, RotateCcw } from 'lucide-react';
 import { HoldToConfirmButton } from './HoldToConfirmButton';
+import { MagneticButton } from './MagneticButton';
 import { AppState, Category, Transaction } from '../types';
 import { CATEGORIES } from '../utils/categories';
 import { formatMoney, resolveActiveUsers } from '../utils/formatters';
@@ -154,20 +155,24 @@ export const CategoriesView: React.FC<CategoriesViewProps> = ({
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <MagneticButton
             type="button"
             onClick={onBackToDashboard}
+            magneticStrength={0.22}
+            magneticMaxOffset={6}
             className="px-3.5 py-2 rounded-xl border border-purple-200 dark:border-purple-500/30 text-xs font-semibold hover:bg-purple-50 dark:hover:bg-white/5 transition-colors"
           >
             ← Dashboard
-          </button>
-          <button
+          </MagneticButton>
+          <MagneticButton
             type="button"
             onClick={() => onAddNewExpense(selectedCat !== 'all' ? selectedCat : undefined)}
+            magneticStrength={0.26}
+            magneticMaxOffset={7}
             className="flex items-center gap-1.5 px-4 py-2 rounded-xl btn-neon-cyan text-xs font-bold uppercase tracking-wider"
           >
             <span>+ Add Expense</span>
-          </button>
+          </MagneticButton>
         </div>
       </div>
 

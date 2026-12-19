@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, UserPlus } from 'lucide-react';
 import { UserProfile } from '../types';
+import { MagneticButton } from './MagneticButton';
 
 interface AddFriendModalProps {
   isOpen: boolean;
@@ -135,20 +136,24 @@ export const AddFriendModal: React.FC<AddFriendModalProps> = ({
           </div>
 
           <div className="mt-4 flex items-center justify-end gap-3 pt-2 border-t border-purple-100 dark:border-purple-500/20">
-            <button
+            <MagneticButton
               type="button"
               onClick={onClose}
+              magneticStrength={0.22}
+              magneticMaxOffset={5}
               className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
             >
               Cancel
-            </button>
-            <button
+            </MagneticButton>
+            <MagneticButton
               type="submit"
               disabled={!name.trim()}
+              magneticStrength={0.26}
+              magneticMaxOffset={6}
               className="px-5 py-2.5 rounded-xl btn-neon-cyan text-xs font-bold uppercase tracking-wider disabled:opacity-50"
             >
               Add Friend
-            </button>
+            </MagneticButton>
           </div>
         </form>
       </div>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, ChevronRight, Plus } from 'lucide-react';
 import { UserProfile, Currency } from '../types';
+import { MagneticButton } from './MagneticButton';
 
 interface FriendsCardProps {
   friend: UserProfile;
@@ -36,13 +37,15 @@ export const FriendsCard: React.FC<FriendsCardProps> = ({
         <h3 className="text-base font-semibold text-slate-900 dark:text-white">
           Friends ({friendCount})
         </h3>
-        <button
+        <MagneticButton
           onClick={onViewAll}
+          magneticStrength={0.28}
+          magneticMaxOffset={5}
           className="text-xs sm:text-sm font-semibold text-[#0284c7] dark:text-cyan-400 hover:opacity-80 flex items-center gap-1 transition-opacity"
         >
           <span>View All</span>
           <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
-        </button>
+        </MagneticButton>
       </div>
 
       {/* Friend Item (Soft Lavender White in light mode) */}
@@ -88,13 +91,15 @@ export const FriendsCard: React.FC<FriendsCardProps> = ({
 
       {/* Bottom Full-Width Add Friend Button (Sunset Peach in light mode) */}
       <div className="mt-2">
-        <button
+        <MagneticButton
           onClick={onAddFriend}
+          magneticStrength={0.2}
+          magneticMaxOffset={6}
           className="w-full py-2.5 rounded-2xl bg-white dark:bg-[#18112c]/85 border border-[#fed7aa] dark:border-purple-500/35 hover:border-[#fb923c] dark:hover:border-purple-400/70 text-[#ea580c] dark:text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-[0_2px_12px_rgba(251,146,60,0.15)] dark:shadow-[0_0_14px_rgba(168,85,247,0.18)] hover:shadow-[0_4px_16px_rgba(251,146,60,0.25)] transition-all active:scale-[0.99]"
         >
           <Plus className="w-4 h-4 stroke-[2.5] text-[#ea580c] dark:text-purple-400" />
           <span>Add Friend</span>
-        </button>
+        </MagneticButton>
       </div>
     </div>
   );

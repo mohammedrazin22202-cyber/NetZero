@@ -4,6 +4,7 @@ import { calculateBalance, formatMoney, resolveActiveUsers } from '../utils/form
 import { triggerConfetti } from '../utils/confetti';
 import { triggerHaptic } from '../utils/haptics';
 import { QRCodeDisplay } from './QRCodeDisplay';
+import { MagneticButton } from './MagneticButton';
 import { X, Check, QrCode, ExternalLink, AlertCircle, CheckCircle2, Sparkles } from 'lucide-react';
 
 interface SettleModalProps {
@@ -184,13 +185,15 @@ export const SettleModal: React.FC<SettleModalProps> = ({ isOpen, onClose, state
               </div>
 
               <div className="w-full flex flex-col gap-2 pt-2">
-                <button
+                <MagneticButton
                   type="button"
                   onClick={onClose}
+                  magneticStrength={0.2}
+                  magneticMaxOffset={6}
                   className="w-full py-3 rounded-2xl btn-neon-cyan font-bold text-xs uppercase tracking-wider"
                 >
                   Awesome, Close
-                </button>
+                </MagneticButton>
                 <button
                   type="button"
                   onClick={() => {
@@ -428,22 +431,26 @@ export const SettleModal: React.FC<SettleModalProps> = ({ isOpen, onClose, state
 
               {/* Footer */}
               <div className="pt-2 flex items-center justify-end gap-2.5 border-t border-purple-100 dark:border-purple-500/20">
-                <button
+                <MagneticButton
                   type="button"
                   onClick={onClose}
+                  magneticStrength={0.22}
+                  magneticMaxOffset={5}
                   className="px-4 py-2.5 rounded-xl border border-purple-200 dark:border-purple-500/30 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
                 >
                   Cancel
-                </button>
-                <button
+                </MagneticButton>
+                <MagneticButton
                   type="button"
                   onClick={handleConfirm}
                   disabled={!isAmountValid}
+                  magneticStrength={0.24}
+                  magneticMaxOffset={6}
                   className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 disabled:opacity-50 disabled:cursor-not-allowed text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/20 active:scale-95 transition-all"
                 >
                   <Check className="w-4 h-4" />
                   <span>{isZeroBalance ? 'Record Advance' : 'Mark as Settled'}</span>
-                </button>
+                </MagneticButton>
               </div>
             </>
           )}

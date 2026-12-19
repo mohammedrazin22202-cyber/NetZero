@@ -1,6 +1,7 @@
 import React from 'react';
 import { Info, ArrowUpRight, ArrowDownRight, Share2, Check } from 'lucide-react';
 import { Currency } from '../types';
+import { MagneticButton } from './MagneticButton';
 
 interface NetBalanceHeroProps {
   netBalance: number;
@@ -85,14 +86,16 @@ export const NetBalanceHero: React.FC<NetBalanceHeroProps> = ({
             {/* Label + Info icon */}
             <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300 text-xs sm:text-sm font-medium">
               <span>Net Balance</span>
-              <button
+              <MagneticButton
                 type="button"
                 onClick={onInfoClick}
+                magneticStrength={0.35}
+                magneticMaxOffset={5}
                 title="Balance calculation details"
                 className="p-0.5 rounded-md hover:text-[#0284c7] dark:hover:text-cyan-400 hover:bg-slate-200/50 dark:hover:bg-white/10 transition-colors"
               >
                 <Info className="w-3.5 h-3.5 stroke-[2] text-slate-400 hover:text-[#0284c7] dark:hover:text-cyan-400" />
-              </button>
+              </MagneticButton>
             </div>
 
             {/* Glowing Amount */}
@@ -123,15 +126,17 @@ export const NetBalanceHero: React.FC<NetBalanceHeroProps> = ({
             </div>
 
             {onShareClick && (
-              <button
+              <MagneticButton
                 type="button"
                 onClick={onShareClick}
+                magneticStrength={0.3}
+                magneticMaxOffset={6}
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-300 hover:bg-white/80 dark:hover:bg-white/5 transition-colors"
                 title="Share balance via WhatsApp or copy summary"
               >
                 <Share2 className="w-3 h-3" />
                 <span>Share</span>
-              </button>
+              </MagneticButton>
             )}
           </div>
         </div>

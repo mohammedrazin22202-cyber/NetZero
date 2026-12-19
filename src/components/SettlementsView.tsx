@@ -1,6 +1,7 @@
 import React from 'react';
 import { CheckCircle2, Share2, Sparkles, Trash2 } from 'lucide-react';
 import { HoldToConfirmButton } from './HoldToConfirmButton';
+import { MagneticButton } from './MagneticButton';
 import { AppState, Transaction } from '../types';
 import { calculateBalance, formatDate, formatMoney, resolveActiveUsers } from '../utils/formatters';
 
@@ -48,21 +49,25 @@ export const SettlementsView: React.FC<SettlementsViewProps> = ({
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <button
+          <MagneticButton
             type="button"
             onClick={onBackToDashboard}
+            magneticStrength={0.22}
+            magneticMaxOffset={6}
             className="px-3.5 py-2 rounded-xl border border-purple-200 dark:border-purple-500/30 text-xs font-semibold hover:bg-purple-50 dark:hover:bg-white/5 transition-colors"
           >
             ← Dashboard
-          </button>
-          <button
+          </MagneticButton>
+          <MagneticButton
             type="button"
             onClick={onOpenSettle}
+            magneticStrength={0.26}
+            magneticMaxOffset={7}
             className="flex items-center gap-1.5 px-4 py-2 rounded-xl btn-neon-cyan text-xs font-bold uppercase tracking-wider"
           >
             <CheckCircle2 className="w-4 h-4 stroke-[2.5]" />
             <span>Settle Up</span>
-          </button>
+          </MagneticButton>
         </div>
       </div>
 
@@ -92,22 +97,26 @@ export const SettlementsView: React.FC<SettlementsViewProps> = ({
           </div>
 
           <div className="flex items-center gap-3">
-            <button
+            <MagneticButton
               type="button"
               onClick={onOpenShare}
+              magneticStrength={0.24}
+              magneticMaxOffset={6}
               className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white/80 dark:bg-white/5 border border-purple-200 dark:border-purple-500/30 hover:border-purple-400 text-xs font-semibold transition-colors"
             >
               <Share2 className="w-3.5 h-3.5 text-[#0284c7] dark:text-cyan-400" />
               <span>Share Summary</span>
-            </button>
-            <button
+            </MagneticButton>
+            <MagneticButton
               type="button"
               onClick={onOpenSettle}
+              magneticStrength={0.26}
+              magneticMaxOffset={7}
               className="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-2xl btn-neon-cyan text-xs font-bold uppercase tracking-wider"
             >
               <CheckCircle2 className="w-4 h-4 stroke-[2.5]" />
               <span>Record Settlement</span>
-            </button>
+            </MagneticButton>
           </div>
         </div>
 

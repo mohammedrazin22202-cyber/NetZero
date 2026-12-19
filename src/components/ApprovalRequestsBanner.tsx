@@ -5,6 +5,7 @@ import { triggerConfetti } from '../utils/confetti';
 import { AlertCircle, Clock, Check, X, ShieldAlert, FastForward, CheckCircle2, XCircle, Trash2 } from 'lucide-react';
 import { formatMoney } from '../utils/formatters';
 import { HoldToConfirmButton } from './HoldToConfirmButton';
+import { MagneticButton } from './MagneticButton';
 
 interface ApprovalRequestsBannerProps {
   transactions: Transaction[];
@@ -111,14 +112,16 @@ export const ApprovalRequestsBanner: React.FC<ApprovalRequestsBannerProps> = ({
                   >
                     <Check className="w-3.5 h-3.5 stroke-[3]" />
                   </HoldToConfirmButton>
-                  <button
+                  <MagneticButton
                     type="button"
                     onClick={() => onRejectDeletion?.(t.id)}
+                    magneticStrength={0.25}
+                    magneticMaxOffset={6}
                     className="px-3 py-1.5 rounded-xl border border-rose-300 dark:border-rose-400/30 bg-white/80 dark:bg-white/5 hover:bg-rose-100/70 dark:hover:bg-white/10 text-rose-700 dark:text-rose-200 font-semibold text-xs flex items-center gap-1.5 transition-colors"
                   >
                     <X className="w-3.5 h-3.5 stroke-[2.5]" />
                     <span>Keep Transaction</span>
-                  </button>
+                  </MagneticButton>
                 </div>
               </div>
             );
@@ -214,28 +217,32 @@ export const ApprovalRequestsBanner: React.FC<ApprovalRequestsBannerProps> = ({
               {/* Vote Buttons (if current user hasn't voted yet) */}
               {!hasUserVoted ? (
                 <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                  <button
+                  <MagneticButton
                     type="button"
                     onClick={() => {
                       triggerHaptic('success');
                       onVoteReview(t.id, true);
                     }}
+                    magneticStrength={0.25}
+                    magneticMaxOffset={6}
                     className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-lg shadow-emerald-500/25 active:scale-95 transition-all cursor-pointer"
                   >
                     <Check className="w-4 h-4 stroke-[3]" />
                     <span>It is True</span>
-                  </button>
-                  <button
+                  </MagneticButton>
+                  <MagneticButton
                     type="button"
                     onClick={() => {
                       triggerHaptic('error');
                       onVoteReview(t.id, false);
                     }}
+                    magneticStrength={0.25}
+                    magneticMaxOffset={6}
                     className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-lg shadow-rose-600/25 active:scale-95 transition-all cursor-pointer"
                   >
                     <X className="w-4 h-4 stroke-[3]" />
                     <span>It is False</span>
-                  </button>
+                  </MagneticButton>
                 </div>
               ) : (
                 <div className="px-3 py-1.5 rounded-xl bg-purple-100 dark:bg-purple-950/60 border border-purple-300 dark:border-purple-500/30 text-xs font-semibold text-purple-800 dark:text-purple-200 shrink-0 self-end sm:self-center">
@@ -324,30 +331,34 @@ export const ApprovalRequestsBanner: React.FC<ApprovalRequestsBannerProps> = ({
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                  <button
+                  <MagneticButton
                     type="button"
                     onClick={() => {
                       triggerHaptic('success');
                       triggerConfetti();
                       onAccept(t.id);
                     }}
+                    magneticStrength={0.26}
+                    magneticMaxOffset={6}
                     className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-lg shadow-emerald-500/20 active:scale-95 transition-all cursor-pointer"
                   >
                     <Check className="w-4 h-4 stroke-[3]" />
                     <span>Accept</span>
-                  </button>
+                  </MagneticButton>
 
-                  <button
+                  <MagneticButton
                     type="button"
                     onClick={() => {
                       triggerHaptic('error');
                       onDeny(t.id);
                     }}
+                    magneticStrength={0.26}
+                    magneticMaxOffset={6}
                     className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-lg shadow-rose-600/20 active:scale-95 transition-all cursor-pointer"
                   >
                     <X className="w-4 h-4 stroke-[3]" />
                     <span>Deny (Hold 72h)</span>
-                  </button>
+                  </MagneticButton>
                 </div>
               </div>
             );

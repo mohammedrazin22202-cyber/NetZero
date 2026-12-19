@@ -3,6 +3,7 @@ import { UserProfile } from '../types';
 import { triggerHaptic } from '../utils/haptics';
 import { stripBestieSuffix } from '../utils/storage';
 import { Delete, Lock, ShieldAlert, Clock } from 'lucide-react';
+import { MagneticButton } from './MagneticButton';
 
 interface PinLoginScreenProps {
   currentUser: UserProfile;
@@ -167,37 +168,45 @@ export const PinLoginScreen: React.FC<PinLoginScreenProps> = ({
         {/* Numeric Keypad Grid */}
         <div className="grid grid-cols-3 gap-3 w-full max-w-[240px] mb-5">
           {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => (
-            <button
+            <MagneticButton
               key={digit}
               type="button"
               onClick={() => handleDigit(digit)}
+              magneticStrength={0.3}
+              magneticMaxOffset={6}
               className="h-12 rounded-2xl bg-slate-50 hover:bg-slate-100 dark:bg-purple-950/40 dark:hover:bg-purple-900/60 border border-purple-100 dark:border-purple-500/20 text-lg font-bold text-slate-800 dark:text-slate-100 active:scale-95 transition-all shadow-sm"
             >
               {digit}
-            </button>
+            </MagneticButton>
           ))}
-          <button
+          <MagneticButton
             type="button"
             onClick={handleClear}
+            magneticStrength={0.3}
+            magneticMaxOffset={6}
             className="h-12 rounded-2xl text-[11px] font-bold text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 active:scale-95 transition-all"
           >
             Clear
-          </button>
-          <button
+          </MagneticButton>
+          <MagneticButton
             type="button"
             onClick={() => handleDigit('0')}
+            magneticStrength={0.3}
+            magneticMaxOffset={6}
             className="h-12 rounded-2xl bg-slate-50 hover:bg-slate-100 dark:bg-purple-950/40 dark:hover:bg-purple-900/60 border border-purple-100 dark:border-purple-500/20 text-lg font-bold text-slate-800 dark:text-slate-100 active:scale-95 transition-all shadow-sm"
           >
             0
-          </button>
-          <button
+          </MagneticButton>
+          <MagneticButton
             type="button"
             onClick={handleBackspace}
+            magneticStrength={0.3}
+            magneticMaxOffset={6}
             className="h-12 rounded-2xl flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 active:scale-95 transition-all"
             title="Backspace"
           >
             <Delete className="w-5 h-5 stroke-[2]" />
-          </button>
+          </MagneticButton>
         </div>
 
         {/* Quick User Selection Pills */}
@@ -209,26 +218,30 @@ export const PinLoginScreen: React.FC<PinLoginScreenProps> = ({
             {(() => {
               const mainName = stripBestieSuffix(currentUser.name) || 'MegaTron';
               return (
-                <button
+                <MagneticButton
                   type="button"
                   onClick={() => handleQuickLogin({ ...currentUser, name: mainName })}
+                  magneticStrength={0.28}
+                  magneticMaxOffset={6}
                   className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-cyan-50 dark:bg-cyan-950/60 border border-cyan-300 dark:border-cyan-500/40 text-cyan-800 dark:text-cyan-300 text-xs font-bold hover:scale-105 transition-all shadow-sm"
                 >
                   <span>👑 {mainName}</span>
-                </button>
+                </MagneticButton>
               );
             })()}
             {friends.map((f) => {
               const displayName = stripBestieSuffix(f.name) || 'Sam';
               return (
-                <button
+                <MagneticButton
                   key={f.id}
                   type="button"
                   onClick={() => handleQuickLogin({ ...f, name: displayName })}
+                  magneticStrength={0.28}
+                  magneticMaxOffset={6}
                   className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-purple-50 dark:bg-purple-950/60 border border-purple-300 dark:border-purple-500/40 text-purple-800 dark:text-purple-300 text-xs font-bold hover:scale-105 transition-all shadow-sm"
                 >
                   <span>🤝 {displayName}</span>
-                </button>
+                </MagneticButton>
               );
             })}
           </div>

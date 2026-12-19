@@ -2,6 +2,7 @@ import React from 'react';
 import { Search, Bell, ChevronDown, Moon, Lock, KeyRound, Menu, X } from 'lucide-react';
 import { UserProfile } from '../types';
 import { useThemeSquash } from '../hooks/useThemeSquash';
+import { MagneticButton } from './MagneticButton';
 
 interface TopBarProps {
   currentUser: UserProfile;
@@ -42,14 +43,16 @@ export const TopBar: React.FC<TopBarProps> = ({
     <header className="w-full flex items-center justify-between gap-2.5 sm:gap-4 py-2 select-none print:hidden relative z-30">
       <div className="flex items-center gap-2.5 flex-1 min-w-0 max-w-[460px]">
         {onOpenMobileMenu && (
-          <button
+          <MagneticButton
             type="button"
             onClick={onOpenMobileMenu}
+            magneticStrength={0.32}
+            magneticMaxOffset={6}
             aria-label="Open navigation menu"
             className="lg:hidden w-10 h-10 shrink-0 rounded-full bg-white dark:bg-[#150d27]/90 border border-purple-200 dark:border-purple-500/30 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:border-[#38bdf8] dark:hover:border-purple-400/60 shadow-sm transition-all active:scale-95"
           >
             <Menu className="w-4 h-4 stroke-[2.2]" />
-          </button>
+          </MagneticButton>
         )}
 
         {/* Search Input Container */}
@@ -113,34 +116,40 @@ export const TopBar: React.FC<TopBarProps> = ({
         {/* User Lock & Change PIN Button */}
         <div className="flex items-center gap-1">
           {onLockApp && (
-            <button
+            <MagneticButton
               type="button"
               onClick={onLockApp}
+              magneticStrength={0.26}
+              magneticMaxOffset={6}
               title={`Logged in as ${currentUser.name}. Click to Lock / Switch User.`}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white dark:bg-[#150d27]/90 border border-purple-200 dark:border-purple-500/30 text-xs font-semibold text-slate-700 dark:text-purple-200 hover:border-[#38bdf8] dark:hover:border-purple-400 transition-all active:scale-95 shadow-sm"
             >
               <Lock className="w-3.5 h-3.5 text-[#0284c7] dark:text-cyan-400" />
               <span className="font-semibold text-xs truncate max-w-[100px]">{currentUser.name}</span>
-            </button>
+            </MagneticButton>
           )}
 
           {onChangePin && (
-            <button
+            <MagneticButton
               type="button"
               onClick={onChangePin}
+              magneticStrength={0.34}
+              magneticMaxOffset={5}
               title="Change your 4-digit PIN / User ID"
               className="p-2 rounded-full text-slate-400 hover:text-cyan-400 hover:bg-purple-100/50 dark:hover:bg-white/5 transition-all"
             >
               <KeyRound className="w-3.5 h-3.5" />
-            </button>
+            </MagneticButton>
           )}
         </div>
 
         {/* Notification Bell */}
         <div className="relative" ref={notificationAnchorRef}>
-          <button
+          <MagneticButton
             type="button"
             onClick={onOpenNotifications}
+            magneticStrength={0.32}
+            magneticMaxOffset={6}
             title="Notifications"
             className="relative w-10 h-10 rounded-full bg-white dark:bg-[#150d27]/90 border border-purple-200 dark:border-purple-500/30 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white hover:border-[#38bdf8] dark:hover:border-purple-400/60 shadow-[0_2px_10px_rgba(56,189,248,0.1)] dark:shadow-[0_0_12px_rgba(168,85,247,0.18)] transition-all active:scale-95"
           >
@@ -149,14 +158,16 @@ export const TopBar: React.FC<TopBarProps> = ({
             {hasUnreadNotifications && (
               <span className="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-[#38bdf8] dark:bg-[#00f0ff] shadow-[0_0_8px_#38bdf8] dark:shadow-[0_0_8px_#00f0ff]" />
             )}
-          </button>
+          </MagneticButton>
           {notificationsPopover}
         </div>
 
         {/* Theme Toggle: Sun in Dark mode, Moon in Light mode */}
-        <button
+        <MagneticButton
           type="button"
           onClick={onToggleTheme}
+          magneticStrength={0.32}
+          magneticMaxOffset={6}
           aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
           aria-pressed={theme === 'dark'}
           title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
@@ -179,12 +190,14 @@ export const TopBar: React.FC<TopBarProps> = ({
               <Moon className="w-5 h-5 text-[#f97316] stroke-[2] fill-[#fed7aa]/50" />
             )}
           </span>
-        </button>
+        </MagneticButton>
 
         {/* Profile Avatar Dropdown */}
-        <button
+        <MagneticButton
           type="button"
           onClick={onOpenProfile}
+          magneticStrength={0.3}
+          magneticMaxOffset={6}
           title="Profile & Settings"
           className="flex items-center gap-1.5 pl-1 pr-1 py-1 rounded-full hover:bg-purple-100/50 dark:hover:bg-white/5 transition-all group"
         >
@@ -192,7 +205,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             {currentUser.name ? currentUser.name.charAt(0).toUpperCase() : 'M'}
           </div>
           <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors" />
-        </button>
+        </MagneticButton>
       </div>
     </header>
   );
