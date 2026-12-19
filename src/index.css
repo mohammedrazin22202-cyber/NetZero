@@ -372,6 +372,11 @@ html:not(.dark) .ambient-neon-bg {
   transform: scale(1.14, 0.84);
 }
 
+.magnetic-btn {
+  will-change: translate, transform;
+  transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-theme-squash-a,
   .animate-theme-squash-b,
@@ -380,6 +385,9 @@ html:not(.dark) .ambient-neon-bg {
   }
   .theme-toggle-squash-press:active {
     transform: none;
+  }
+  .magnetic-btn {
+    translate: none !important;
   }
 }
 
