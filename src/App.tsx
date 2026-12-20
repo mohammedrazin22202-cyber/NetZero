@@ -51,6 +51,9 @@ import { SettlementsView } from './components/SettlementsView';
 import { CategoriesView } from './components/CategoriesView';
 import { PinLoginScreen } from './components/PinLoginScreen';
 import { ApprovalRequestsBanner } from './components/ApprovalRequestsBanner';
+import { SkeletonHandoff } from './components/SkeletonHandoff';
+import { TapPillGuide } from './components/TapPillGuide';
+import { MagneticButton } from './components/MagneticButton';
 
 export function App() {
   const [state, setState] = useState<AppState>(loadAppState);
@@ -60,6 +63,8 @@ export function App() {
   const INACTIVITY_TIMEOUT_MS = 3 * 60 * 1000; // 3 minutes of inactivity
   const lastActivityRef = useRef<number>(Date.now());
   const [activeNav, setActiveNav] = useState<NavItemKey>('dashboard');
+  const [isHandoffActive, setIsHandoffActive] = useState(false);
+  const handoffTimerRef = useRef<number | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
   // Modals state
@@ -344,6 +349,7 @@ export function App() {
     setSessionTerminatedReason(null);
     lastActivityRef.current = Date.now();
     setIsAuthenticated(true);
+    triggerSkeletonHandoff(300);
     triggerHaptic('success');
     setState((prev) => {
       const isMainUser = user.id === prev.currentUser.id;
@@ -691,8 +697,55 @@ export function App() {
     }));
   };
 
+  const triggerSkeletonHandoff = (durationMs = 230) => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReduced) {
+      setIsHandoffActive(false);
+      return;
+    }
+
+    if (handoffTimerRef.current !== null) {
+      window.clearTimeout(handoffTimerRef.current);
+    }
+
+    setIsHandoffActive(true);
+    handoffTimerRef.current = window.setTimeout(() => {
+      setIsHandoffActive(false);
+      handoffTimerRef.current = null;
+    }, durationMs);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (handoffTimerRef.current !== null) {
+        window.clearTimeout(handoffTimerRef.current);
+      }
+    };
+  }, []);
+
+  const navigateWithHandoff = (nextNav: NavItemKey) => {
+    if (nextNav === 'settings') {
+      setSettingsSection('profiles');
+      setIsSettingsOpen(true);
+      return;
+    }
+    if (nextNav === 'categories') {
+      setSelectedCategoryFilter('all');
+    }
+    if (nextNav !== activeNav) {
+      setActiveNav(nextNav);
+      triggerSkeletonHandoff(230);
+    }
+  };
+
   // Multi-friend selection
   const handleSelectFriend = (friendId: string) => {
+    if (friendId !== state.selectedFriendId) {
+      triggerSkeletonHandoff(210);
+    }
     setState((prev) => {
       const targetFriend = prev.friends.find((f) => f.id === friendId) || prev.user2;
       const friendTxs = prev.friendTransactions[friendId] || [];
@@ -1425,15 +1478,7 @@ export function App() {
       {/* Left Sidebar Navigation */}
       <Sidebar
         activeNav={activeNav}
-        onSelectNav={(nav) => {
-          if (nav === 'settings') {
-            setSettingsSection('profiles');
-            setIsSettingsOpen(true);
-          } else {
-            if (nav === 'categories') setSelectedCategoryFilter('all');
-            setActiveNav(nav);
-          }
-        }}
+        onSelectNav={navigateWithHandoff}
         onOpenUpgrade={() => setIsProOpen(true)}
         isMobileOpen={isMobileSidebarOpen}
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
@@ -1491,9 +1536,13 @@ export function App() {
           onRejectDeletion={handleRejectDeletion}
         />
 
-        {/* View Switcher based on Sidebar Navigation */}
-        {activeNav === 'dashboard' ? (
-          <div className="w-full flex flex-col gap-3 pb-8 animate-fadeIn">
+        {/* View Switcher with Skeleton Handoffs */}
+        {isHandoffActive ? (
+          <div className="pb-20 print:hidden">
+            <SkeletonHandoff view={activeNav} />
+          </div>
+        ) : activeNav === 'dashboard' ? (
+          <div className="w-full flex flex-col gap-3 pb-20 animate-handoffReveal">
             {/* Greeting Row */}
             <GreetingRow
               userName={currentUserName}
@@ -1529,7 +1578,7 @@ export function App() {
                       onLentClick={() => handleOpenAddWithPreset('you_paid_full')}
                       onSettledClick={() => setIsSettleOpen(true)}
                       onBorrowedClick={() => handleOpenAddWithPreset('friend_paid_full')}
-                      onTransactionsClick={() => setActiveNav('transactions')}
+                      onTransactionsClick={() => navigateWithHandoff('transactions')}
                     />
                   </div>
                 </div>
@@ -1550,7 +1599,7 @@ export function App() {
                   currentUser={activeUser}
                   activeFriend={activePartner}
                   currency={state.currency}
-                  onViewAll={() => setActiveNav('transactions')}
+                  onViewAll={() => navigateWithHandoff('transactions')}
                   onSelectTransaction={(tx) => {
                     setEditingTransaction(tx);
                     setIsAddOpen(true);
@@ -1574,6 +1623,7 @@ export function App() {
                     const matched = Object.values(CATEGORIES).find((c) => c.label === catName);
                     setSelectedCategoryFilter(matched ? matched.id : 'all');
                     setActiveNav('categories');
+                    triggerSkeletonHandoff(230);
                   }}
                 />
 
@@ -1584,7 +1634,7 @@ export function App() {
                   percentChange={momPercentChange}
                   isIncrease={isMomIncrease}
                   currency={state.currency}
-                  onClick={() => setActiveNav('analytics')}
+                  onClick={() => navigateWithHandoff('analytics')}
                 />
 
                 {/* Friends Card */}
@@ -1594,7 +1644,7 @@ export function App() {
                   transactionCount={state.transactions.length}
                   netBalance={balanceSummary.netBalance}
                   currency={state.currency}
-                  onViewAll={() => setActiveNav('friends')}
+                  onViewAll={() => navigateWithHandoff('friends')}
                   onSelectFriend={(id) => handleSelectFriend(id)}
                   onAddFriend={() => setIsAddFriendOpen(true)}
                 />
@@ -1603,26 +1653,30 @@ export function App() {
           </div>
         ) : activeNav === 'transactions' ? (
           /* Full Transactions Ledger View */
-          <div className="w-full max-w-4xl mx-auto py-4 animate-fadeIn">
+          <div className="w-full max-w-4xl mx-auto py-4 pb-20 animate-handoffReveal">
             <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
               <div>
                 <h2 className="text-2xl font-bold">All Transactions</h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">Complete transaction history with {activePartner.name}</p>
               </div>
               <div className="flex items-center gap-2">
-                <button
+                <MagneticButton
                   type="button"
-                  onClick={() => setActiveNav('dashboard')}
+                  onClick={() => navigateWithHandoff('dashboard')}
+                  magneticStrength={0.22}
+                  magneticMaxOffset={6}
                   className="px-3.5 py-2 rounded-xl border border-purple-200 dark:border-purple-500/30 text-xs font-semibold hover:bg-purple-50 dark:hover:bg-white/5 transition-colors"
                 >
                   ← Dashboard
-                </button>
-                <button
+                </MagneticButton>
+                <MagneticButton
                   onClick={() => handleOpenAddWithPreset('equal_split')}
+                  magneticStrength={0.26}
+                  magneticMaxOffset={7}
                   className="px-4 py-2 rounded-xl btn-neon-cyan text-xs font-bold uppercase tracking-wider"
                 >
                   + Add Expense
-                </button>
+                </MagneticButton>
               </div>
             </div>
             <TransactionList
@@ -1638,15 +1692,17 @@ export function App() {
           </div>
         ) : activeNav === 'analytics' ? (
           /* Full Analytics View */
-          <div className="w-full max-w-4xl mx-auto py-4 animate-fadeIn print:max-w-none print:py-0 print:m-0">
+          <div className="w-full max-w-4xl mx-auto py-4 pb-20 animate-handoffReveal print:max-w-none print:py-0 print:m-0">
             <div className="mb-4 print:hidden">
-              <button
+              <MagneticButton
                 type="button"
-                onClick={() => setActiveNav('dashboard')}
+                onClick={() => navigateWithHandoff('dashboard')}
+                magneticStrength={0.22}
+                magneticMaxOffset={6}
                 className="px-3.5 py-2 rounded-xl border border-purple-200 dark:border-purple-500/30 text-xs font-semibold hover:bg-purple-50 dark:hover:bg-white/5 transition-colors"
               >
                 ← Back to Dashboard
-              </button>
+              </MagneticButton>
             </div>
             <AnalyticsView
               state={state}
@@ -1655,54 +1711,74 @@ export function App() {
           </div>
         ) : activeNav === 'friends' ? (
           /* Full Friends Management View */
-          <FriendsView
-            state={state}
-            searchQuery={searchQuery}
-            onSelectFriend={handleSelectFriend}
-            onAddFriend={() => setIsAddFriendOpen(true)}
-            onDeleteFriend={handleDeleteFriend}
-            onOpenSettle={(id) => {
-              handleSelectFriend(id);
-              setIsSettleOpen(true);
-            }}
-            onOpenShare={(id) => {
-              handleSelectFriend(id);
-              setIsShareOpen(true);
-            }}
-            onViewTransactions={(id) => {
-              handleSelectFriend(id);
-              setActiveNav('transactions');
-            }}
-            onBackToDashboard={() => setActiveNav('dashboard')}
-          />
+          <div className="pb-20 animate-handoffReveal">
+            <FriendsView
+              state={state}
+              searchQuery={searchQuery}
+              onSelectFriend={handleSelectFriend}
+              onAddFriend={() => setIsAddFriendOpen(true)}
+              onDeleteFriend={handleDeleteFriend}
+              onOpenSettle={(id) => {
+                handleSelectFriend(id);
+                setIsSettleOpen(true);
+              }}
+              onOpenShare={(id) => {
+                handleSelectFriend(id);
+                setIsShareOpen(true);
+              }}
+              onViewTransactions={(id) => {
+                handleSelectFriend(id);
+                navigateWithHandoff('transactions');
+              }}
+              onBackToDashboard={() => navigateWithHandoff('dashboard')}
+            />
+          </div>
         ) : activeNav === 'settlements' ? (
           /* Full Settlements View */
-          <SettlementsView
-            state={state}
-            onOpenSettle={() => setIsSettleOpen(true)}
-            onOpenShare={() => setIsShareOpen(true)}
-            onBackToDashboard={() => setActiveNav('dashboard')}
-            onSelectTransaction={(tx) => {
-              setEditingTransaction(tx);
-              setIsAddOpen(true);
-            }}
-            onDeleteTransaction={handleDeleteTransaction}
-          />
+          <div className="pb-20 animate-handoffReveal">
+            <SettlementsView
+              state={state}
+              onOpenSettle={() => setIsSettleOpen(true)}
+              onOpenShare={() => setIsShareOpen(true)}
+              onBackToDashboard={() => navigateWithHandoff('dashboard')}
+              onSelectTransaction={(tx) => {
+                setEditingTransaction(tx);
+                setIsAddOpen(true);
+              }}
+              onDeleteTransaction={handleDeleteTransaction}
+            />
+          </div>
         ) : activeNav === 'categories' ? (
           /* Full Categories Breakdown View */
-          <CategoriesView
-            state={state}
-            initialCategory={selectedCategoryFilter}
-            onBackToDashboard={() => setActiveNav('dashboard')}
-            onSelectTransaction={(tx) => {
-              setEditingTransaction(tx);
-              setIsAddOpen(true);
-            }}
-            onDeleteTransaction={handleDeleteTransaction}
-            onAddNewExpense={(cat) => handleOpenAddWithPreset('equal_split', 'simple', cat)}
-          />
+          <div className="pb-20 animate-handoffReveal">
+            <CategoriesView
+              state={state}
+              initialCategory={selectedCategoryFilter}
+              onBackToDashboard={() => navigateWithHandoff('dashboard')}
+              onSelectTransaction={(tx) => {
+                setEditingTransaction(tx);
+                setIsAddOpen(true);
+              }}
+              onDeleteTransaction={handleDeleteTransaction}
+              onAddNewExpense={(cat) => handleOpenAddWithPreset('equal_split', 'simple', cat)}
+            />
+          </div>
         ) : null}
       </div>
+
+      {/* Floating Tap Pill Guide */}
+      <TapPillGuide
+        activeNav={activeNav}
+        onAddExpense={() => handleOpenAddWithPreset('equal_split', 'simple', undefined, 'expense')}
+        onToggleTheme={handleToggleTheme}
+        onOpenSettle={() => setIsSettleOpen(true)}
+        onOpenShortcuts={() => setIsShortcutsOpen(true)}
+        onFocusSearch={() => {
+          const searchInput = document.getElementById('topbar-global-search') as HTMLInputElement | null;
+          searchInput?.focus();
+          searchInput?.select();
+        }}
+      />
 
       {/* Modals */}
       <AddTransactionModal
