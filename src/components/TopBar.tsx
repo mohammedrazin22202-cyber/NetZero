@@ -1,8 +1,9 @@
 import React from 'react';
-import { Search, Bell, ChevronDown, Moon, Lock, KeyRound, Menu, X } from 'lucide-react';
+import { Search, Bell, ChevronDown, Moon, Lock, KeyRound, Menu, X, RefreshCw } from 'lucide-react';
 import { UserProfile } from '../types';
 import { useThemeSquash } from '../hooks/useThemeSquash';
 import { MagneticButton } from './MagneticButton';
+import { ActionProgressButton } from './ActionProgressButton';
 
 interface TopBarProps {
   currentUser: UserProfile;
@@ -19,6 +20,7 @@ interface TopBarProps {
   theme?: 'dark' | 'light';
   hasUnreadNotifications?: boolean;
   dbStatus?: 'connected' | 'disconnected' | 'checking';
+  onSyncNow?: () => Promise<void>;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -36,6 +38,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   theme = 'dark',
   hasUnreadNotifications = true,
   dbStatus = 'checking',
+  onSyncNow,
 }) => {
   const { squashCount, buttonSquashClass, iconSquashClass } = useThemeSquash(theme);
 
@@ -93,24 +96,46 @@ export const TopBar: React.FC<TopBarProps> = ({
 
       {/* Right Icons: Notifications, Theme Toggle, Profile */}
       <div className="flex items-center gap-2.5">
-        {/* MongoDB Cloud Status Indicator */}
+        {/* MongoDB Cloud Status & Manual Sync Button */}
         {dbStatus === 'connected' && (
-          <div
-            title="MongoDB Atlas Cluster0 Connected & Synced"
-            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.15)]"
+          <ActionProgressButton
+            type="button"
+            onClick={onSyncNow}
+            loadingLabel="Syncing..."
+            successLabel="Synced!"
+            errorLabel="Sync Error"
+            minLoadingMs={450}
+            magneticStrength={0.22}
+            magneticMaxOffset={5}
+            progressFillClassName="bg-emerald-500/20"
+            progressBarClassName="bg-emerald-500"
+            title="MongoDB Atlas Cluster0 Connected — Click to sync now"
+            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.15)] transition-colors"
           >
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
             <span>Atlas Synced</span>
-          </div>
+            <RefreshCw className="w-3 h-3 opacity-70" />
+          </ActionProgressButton>
         )}
         {dbStatus === 'disconnected' && (
-          <div
-            title="Offline Mode: Changes saved to local storage cache"
-            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-[11px] font-semibold text-amber-600 dark:text-amber-400"
+          <ActionProgressButton
+            type="button"
+            onClick={onSyncNow}
+            loadingLabel="Reconnecting..."
+            successLabel="Connected!"
+            errorLabel="Offline"
+            minLoadingMs={450}
+            magneticStrength={0.22}
+            magneticMaxOffset={5}
+            progressFillClassName="bg-amber-500/20"
+            progressBarClassName="bg-amber-500"
+            title="Offline Mode: Changes saved to local cache — Click to retry Atlas sync"
+            className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-[11px] font-semibold text-amber-600 dark:text-amber-400 transition-colors"
           >
             <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
             <span>Local Cache</span>
-          </div>
+            <RefreshCw className="w-3 h-3 opacity-70" />
+          </ActionProgressButton>
         )}
 
         {/* User Lock & Change PIN Button */}

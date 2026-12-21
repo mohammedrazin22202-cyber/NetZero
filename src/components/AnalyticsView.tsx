@@ -5,6 +5,7 @@ import { formatMoney, getLocalDateString, resolveActiveUsers } from '../utils/fo
 import { InteractiveChartsHub } from './charts/InteractiveChartsHub';
 import { PrintableStatement } from './PrintableStatement';
 import { MagneticButton } from './MagneticButton';
+import { ActionProgressButton } from './ActionProgressButton';
 import { buildXlsxWorkbook } from '../utils/xlsxExport';
 import {
   PieChart,
@@ -170,18 +171,23 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ state, onUpdateBud
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <MagneticButton
+          <ActionProgressButton
             type="button"
             onClick={handleExportExcel}
-            disabled={isExportingExcel}
+            loadingLabel="Exporting..."
+            successLabel="Exported!"
+            errorLabel="Export Failed"
+            minLoadingMs={450}
             magneticStrength={0.24}
             magneticMaxOffset={6}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-300 dark:border-emerald-600/50 bg-emerald-50 dark:bg-emerald-950/50 text-xs font-semibold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 disabled:opacity-60 transition-colors shadow-sm"
+            progressFillClassName="bg-emerald-500/20 dark:bg-emerald-400/20"
+            progressBarClassName="bg-emerald-500 dark:bg-emerald-400"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-300 dark:border-emerald-600/50 bg-emerald-50 dark:bg-emerald-950/50 text-xs font-semibold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 disabled:opacity-75 transition-colors shadow-sm"
             title="Download native Excel Trading & P&L workbook (.xlsx)"
           >
             <FileSpreadsheet className="w-3.5 h-3.5" />
-            <span>{isExportingExcel ? 'Exporting...' : 'Excel (.xlsx)'}</span>
-          </MagneticButton>
+            <span>Excel (.xlsx)</span>
+          </ActionProgressButton>
           <MagneticButton
             type="button"
             onClick={() => window.print()}

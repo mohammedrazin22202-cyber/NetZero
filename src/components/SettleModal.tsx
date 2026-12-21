@@ -5,13 +5,14 @@ import { triggerConfetti } from '../utils/confetti';
 import { triggerHaptic } from '../utils/haptics';
 import { QRCodeDisplay } from './QRCodeDisplay';
 import { MagneticButton } from './MagneticButton';
+import { ActionProgressButton } from './ActionProgressButton';
 import { X, Check, QrCode, ExternalLink, AlertCircle, CheckCircle2, Sparkles } from 'lucide-react';
 
 interface SettleModalProps {
   isOpen: boolean;
   onClose: () => void;
   state: AppState;
-  onSettle: (amount: number, paidBy: string, beneficiaryId: string, note: string) => void;
+  onSettle: (amount: number, paidBy: string, beneficiaryId: string, note: string) => void | Promise<void>;
 }
 
 export const SettleModal: React.FC<SettleModalProps> = ({ isOpen, onClose, state, onSettle }) => {
@@ -98,9 +99,9 @@ export const SettleModal: React.FC<SettleModalProps> = ({ isOpen, onClose, state
       ? venmoUrl
       : `Payment of ${state.currency.symbol}${isAmountValid ? amountToSettle.toFixed(2) : '0'} to ${creditor.name}`;
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
     if (!isAmountValid) return;
-    onSettle(amountToSettle, debtor.id, creditor.id, note);
+    await Promise.resolve(onSettle(amountToSettle, debtor.id, creditor.id, note));
     // If settling full or near full balance, trigger celebration
     if (isZeroBalance || Math.abs(amountToSettle - Math.abs(netBalance)) < 0.02) {
       triggerConfetti();
@@ -108,7 +109,9 @@ export const SettleModal: React.FC<SettleModalProps> = ({ isOpen, onClose, state
     } else {
       triggerHaptic('medium');
     }
-    onClose();
+    window.setTimeout(() => {
+      onClose();
+    }, 240);
   };
 
   return (
@@ -440,17 +443,24 @@ export const SettleModal: React.FC<SettleModalProps> = ({ isOpen, onClose, state
                 >
                   Cancel
                 </MagneticButton>
-                <MagneticButton
+                <ActionProgressButton
                   type="button"
                   onClick={handleConfirm}
+                  loadingLabel="Settling..."
+                  successLabel="Settled!"
+                  errorLabel="Failed"
+                  minLoadingMs={280}
+                  successDurationMs={500}
                   disabled={!isAmountValid}
                   magneticStrength={0.24}
                   magneticMaxOffset={6}
+                  progressFillClassName="bg-white/25"
+                  progressBarClassName="bg-slate-950/40"
                   className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 disabled:opacity-50 disabled:cursor-not-allowed text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/20 active:scale-95 transition-all"
                 >
                   <Check className="w-4 h-4" />
                   <span>{isZeroBalance ? 'Record Advance' : 'Mark as Settled'}</span>
-                </MagneticButton>
+                </ActionProgressButton>
               </div>
             </>
           )}

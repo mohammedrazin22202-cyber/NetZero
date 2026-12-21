@@ -64,6 +64,27 @@ export async function fetchCloudState(): Promise<AppState | null> {
   }
 }
 
+export async function pushStateToCloudNow(state: AppState): Promise<boolean> {
+  bumpSyncGeneration();
+  cancelPendingStateSync();
+  inFlightSyncCount += 1;
+  try {
+    const res = await fetch('/api/state', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(state),
+    });
+    return res.ok;
+  } catch (err) {
+    console.warn('Failed to push state to MongoDB Atlas:', err);
+    return false;
+  } finally {
+    inFlightSyncCount = Math.max(0, inFlightSyncCount - 1);
+  }
+}
+
 export function syncStateToCloud(state: AppState): void {
   // Mark local state as newer immediately so in-flight polls cannot overwrite it
   bumpSyncGeneration();

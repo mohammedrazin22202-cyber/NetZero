@@ -5,6 +5,7 @@ import { exportToCSV, stripBestieSuffix } from '../utils/storage';
 import { getLocalDateString } from '../utils/formatters';
 import { QRCodeDisplay } from './QRCodeDisplay';
 import { HoldToConfirmButton } from './HoldToConfirmButton';
+import { ActionProgressButton } from './ActionProgressButton';
 import { X, Download, Upload, RotateCcw, Trash2, Check, Smartphone, User, AlertCircle, Keyboard, Lock, KeyRound, Sparkles, QrCode, Clock } from 'lucide-react';
 import { triggerHaptic } from '../utils/haptics';
 
@@ -284,12 +285,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     URL.revokeObjectURL(url);
   };
 
-  const handleExportCSV = () => {
+  const handleExportCSV = async () => {
     const csvContent = exportToCSV(state.transactions, state);
     downloadExportFile(csvContent, 'text/csv;charset=utf-8;', `netzero_ledger_${getLocalDateString()}.csv`);
   };
 
-  const handleExportJSON = () => {
+  const handleExportJSON = async () => {
     const jsonStr = JSON.stringify(state, null, 2);
     downloadExportFile(jsonStr, 'application/json', `netzero_backup_${getLocalDateString()}.json`);
   };
@@ -669,13 +670,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
               </div>
 
-              <button
+              <ActionProgressButton
                 type="submit"
+                status={savedSuccess ? 'success' : 'idle'}
+                successLabel="Profiles Saved!"
+                magneticStrength={0.22}
+                magneticMaxOffset={5}
+                progressFillClassName="bg-white/25"
+                progressBarClassName="bg-slate-950/40"
                 className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-md transition-all active:scale-95"
               >
-                {savedSuccess ? <Check className="w-4 h-4" /> : null}
-                <span>{savedSuccess ? 'Profiles Saved!' : 'Update Profiles'}</span>
-              </button>
+                <span>Update Profiles</span>
+              </ActionProgressButton>
             </form>
           )}
 
@@ -763,13 +769,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     </div>
                   </div>
 
-                  <button
+                  <ActionProgressButton
                     type="submit"
+                    status={pinSavedSuccess ? 'success' : 'idle'}
+                    successLabel="PIN Saved!"
+                    magneticStrength={0.22}
+                    magneticMaxOffset={5}
+                    progressFillClassName="bg-white/25"
+                    progressBarClassName="bg-slate-950/40"
                     className="w-full py-2.5 px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs shadow-md transition-all active:scale-95 flex items-center justify-center gap-2"
                   >
                     <KeyRound className="w-4 h-4" />
                     <span>Save My New PIN</span>
-                  </button>
+                  </ActionProgressButton>
                 </form>
               </div>
 
@@ -829,13 +841,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <button
+                    <ActionProgressButton
                       type="submit"
+                      status={upiSavedSuccess ? 'success' : 'idle'}
+                      successLabel="UPI Saved!"
+                      magneticStrength={0.22}
+                      magneticMaxOffset={5}
+                      progressFillClassName="bg-white/25"
+                      progressBarClassName="bg-slate-950/40"
                       className="flex-1 py-2 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-md transition-all active:scale-95 flex items-center justify-center gap-2"
                     >
                       <Check className="w-3.5 h-3.5" />
                       <span>{myUpiId ? 'Update UPI & Show QR' : 'Save UPI ID'}</span>
-                    </button>
+                    </ActionProgressButton>
                     {myUpiId && (
                       <button
                         type="button"
@@ -925,20 +943,38 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   Export & Reports
                 </h4>
                 <div className="grid grid-cols-2 gap-2">
-                  <button
+                  <ActionProgressButton
+                    type="button"
                     onClick={handleExportCSV}
+                    loadingLabel="Preparing CSV..."
+                    successLabel="CSV Ready!"
+                    errorLabel="Export Failed"
+                    minLoadingMs={340}
+                    magneticStrength={0.2}
+                    magneticMaxOffset={5}
+                    progressFillClassName="bg-emerald-500/15"
+                    progressBarClassName="bg-emerald-500"
                     className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-slate-700 transition-colors"
                   >
                     <Download className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />
                     <span>Download CSV</span>
-                  </button>
-                  <button
+                  </ActionProgressButton>
+                  <ActionProgressButton
+                    type="button"
                     onClick={handleExportJSON}
+                    loadingLabel="Exporting JSON..."
+                    successLabel="JSON Saved!"
+                    errorLabel="Export Failed"
+                    minLoadingMs={340}
+                    magneticStrength={0.2}
+                    magneticMaxOffset={5}
+                    progressFillClassName="bg-teal-500/15"
+                    progressBarClassName="bg-teal-500"
                     className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-slate-700 transition-colors"
                   >
                     <Download className="w-4 h-4 text-teal-500 dark:text-teal-400" />
                     <span>Export JSON</span>
-                  </button>
+                  </ActionProgressButton>
                 </div>
               </div>
 

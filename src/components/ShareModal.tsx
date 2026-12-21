@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { AppState } from '../types';
 import { calculateBalance, generateWhatsAppMessage, resolveActiveUsers } from '../utils/formatters';
-import { X, Copy, Check, MessageSquare, ExternalLink } from 'lucide-react';
+import { X, Copy, MessageSquare, ExternalLink } from 'lucide-react';
 import { MagneticButton } from './MagneticButton';
+import { ActionProgressButton } from './ActionProgressButton';
 
 interface ShareModalProps {
   isOpen: boolean;
@@ -11,7 +12,6 @@ interface ShareModalProps {
 }
 
 export const ShareModal: React.FC<ShareModalProps> = ({ isOpen, onClose, state }) => {
-  const [copied, setCopied] = useState(false);
 
   // Close on Escape key
   useEffect(() => {
@@ -39,23 +39,20 @@ export const ShareModal: React.FC<ShareModalProps> = ({ isOpen, onClose, state }
   const plainText = decodeURIComponent(encodedMsg);
 
   const handleCopy = async () => {
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(plainText);
-      } else {
-        const textarea = document.createElement('textarea');
-        textarea.value = plainText;
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(plainText);
+    } else {
+      const textarea = document.createElement('textarea');
+      textarea.value = plainText;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      if (!ok) {
+        throw new Error('Copy failed');
       }
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      alert('Could not copy to clipboard. Please copy manually from the preview box.');
     }
   };
 
@@ -111,19 +108,22 @@ export const ShareModal: React.FC<ShareModalProps> = ({ isOpen, onClose, state }
               <ExternalLink className="w-3.5 h-3.5 opacity-80" />
             </MagneticButton>
 
-            <MagneticButton
+            <ActionProgressButton
+              type="button"
               onClick={handleCopy}
+              loadingLabel="Copying..."
+              successLabel="Copied to Clipboard!"
+              errorLabel="Copy Failed"
+              minLoadingMs={260}
               magneticStrength={0.2}
               magneticMaxOffset={6}
+              progressFillClassName="bg-emerald-500/15"
+              progressBarClassName="bg-emerald-500"
               className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700/80 text-slate-800 dark:text-slate-200 font-semibold text-xs border border-slate-200 dark:border-slate-700/60 active:scale-[0.98] transition-all"
             >
-              {copied ? (
-                <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              ) : (
-                <Copy className="w-4 h-4" />
-              )}
-              <span>{copied ? 'Copied to Clipboard!' : 'Copy Summary Text'}</span>
-            </MagneticButton>
+              <Copy className="w-4 h-4" />
+              <span>Copy Summary Text</span>
+            </ActionProgressButton>
           </div>
         </div>
       </div>

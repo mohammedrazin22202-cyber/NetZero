@@ -4,6 +4,7 @@ import { loadAppState, saveAppState, getFreshSampleTransactions } from './utils/
 import {
   fetchCloudState,
   syncStateToCloud,
+  pushStateToCloudNow,
   checkDatabaseHealth,
   saveTransactionInCloud,
   updateTransactionApprovalInCloud,
@@ -154,6 +155,57 @@ export function App() {
 
   const [dbStatus, setDbStatus] = useState<'checking' | 'connected' | 'disconnected'>('checking');
 
+  const applyPulledCloudState = (prev: AppState, cloudState: AppState): AppState => {
+    const hasExistingFriend = cloudState.friends?.some((f) => f.id === prev.selectedFriendId);
+    const activeFriendId = hasExistingFriend
+      ? prev.selectedFriendId
+      : (cloudState.selectedFriendId || cloudState.friends?.[0]?.id || prev.user2.id);
+
+    const updatedActiveTxs =
+      cloudState.friendTransactions?.[activeFriendId] ||
+      cloudState.transactions ||
+      prev.transactions;
+
+    const updatedFriends =
+      cloudState.friends && cloudState.friends.length > 0 ? cloudState.friends : prev.friends;
+    const updatedFriendTxs = cloudState.friendTransactions || prev.friendTransactions;
+    const updatedBudgets = cloudState.monthlyBudgets || prev.monthlyBudgets;
+    const updatedRecurring = cloudState.recurringExpenses || prev.recurringExpenses;
+    const updatedCurrency = cloudState.currency || prev.currency;
+
+    if (
+      JSON.stringify(prev.transactions) === JSON.stringify(updatedActiveTxs) &&
+      JSON.stringify(prev.friendTransactions) === JSON.stringify(updatedFriendTxs) &&
+      JSON.stringify(prev.friends) === JSON.stringify(updatedFriends) &&
+      JSON.stringify(prev.monthlyBudgets) === JSON.stringify(updatedBudgets) &&
+      JSON.stringify(prev.recurringExpenses) === JSON.stringify(updatedRecurring) &&
+      JSON.stringify(prev.currency) === JSON.stringify(updatedCurrency)
+    ) {
+      return prev;
+    }
+
+    const resolvedActiveFriend =
+      updatedFriends.find((f) => f.id === activeFriendId) || prev.user2;
+    const nextState: AppState = {
+      ...prev,
+      transactions: updatedActiveTxs,
+      friendTransactions: updatedFriendTxs,
+      friends: updatedFriends,
+      monthlyBudgets: updatedBudgets,
+      recurringExpenses: updatedRecurring,
+      currency: updatedCurrency,
+      activeUserId: prev.activeUserId,
+      currentUser: prev.currentUser,
+      user1: prev.currentUser,
+      user2: resolvedActiveFriend,
+      selectedFriendId: activeFriendId,
+      theme: prev.theme,
+    };
+
+    lastCloudSnapshotRef.current = getCloudSnapshotKey(nextState);
+    return nextState;
+  };
+
   // Check MongoDB health, load initial cloud state, and poll for real-time multi-device sync
   useEffect(() => {
     let isMounted = true;
@@ -169,59 +221,7 @@ export function App() {
         // Discard response if a local edit or cloud write started while GET was in-flight
         if (isCloudSyncBusy() || getSyncGeneration() !== startGen) return;
 
-        setState((prev) => {
-          const hasExistingFriend = cloudState.friends?.some((f) => f.id === prev.selectedFriendId);
-          const activeFriendId = hasExistingFriend
-            ? prev.selectedFriendId
-            : (cloudState.selectedFriendId || cloudState.friends?.[0]?.id || prev.user2.id);
-
-          const updatedActiveTxs =
-            cloudState.friendTransactions?.[activeFriendId] ||
-            cloudState.transactions ||
-            prev.transactions;
-
-          const updatedFriends =
-            cloudState.friends && cloudState.friends.length > 0 ? cloudState.friends : prev.friends;
-          const updatedFriendTxs = cloudState.friendTransactions || prev.friendTransactions;
-          const updatedBudgets = cloudState.monthlyBudgets || prev.monthlyBudgets;
-          const updatedRecurring = cloudState.recurringExpenses || prev.recurringExpenses;
-          const updatedCurrency = cloudState.currency || prev.currency;
-
-          // If no shared ledger data has changed, do not cause re-render
-          if (
-            JSON.stringify(prev.transactions) === JSON.stringify(updatedActiveTxs) &&
-            JSON.stringify(prev.friendTransactions) === JSON.stringify(updatedFriendTxs) &&
-            JSON.stringify(prev.friends) === JSON.stringify(updatedFriends) &&
-            JSON.stringify(prev.monthlyBudgets) === JSON.stringify(updatedBudgets) &&
-            JSON.stringify(prev.recurringExpenses) === JSON.stringify(updatedRecurring) &&
-            JSON.stringify(prev.currency) === JSON.stringify(updatedCurrency)
-          ) {
-            return prev;
-          }
-
-          const resolvedActiveFriend =
-            updatedFriends.find((f) => f.id === activeFriendId) || prev.user2;
-          const nextState: AppState = {
-            ...prev,
-            transactions: updatedActiveTxs,
-            friendTransactions: updatedFriendTxs,
-            friends: updatedFriends,
-            monthlyBudgets: updatedBudgets,
-            recurringExpenses: updatedRecurring,
-            currency: updatedCurrency,
-            // Preserve device-local view state
-            activeUserId: prev.activeUserId,
-            currentUser: prev.currentUser,
-            user1: prev.currentUser,
-            user2: resolvedActiveFriend,
-            selectedFriendId: activeFriendId,
-            theme: prev.theme,
-          };
-
-          // Prevent useEffect([state]) from echoing pulled cloud state back to POST /api/state
-          lastCloudSnapshotRef.current = getCloudSnapshotKey(nextState);
-          return nextState;
-        });
+        setState((prev) => applyPulledCloudState(prev, cloudState));
       } catch (err) {
         console.warn('Cluster sync check failed:', err);
       }
@@ -853,15 +853,24 @@ export function App() {
     applyTxUpdate(transform, useTargetedEndpoint);
 
     if (useTargetedEndpoint) {
-      saveTransactionInCloud(targetFriendId, savedTx, optimisticState).then((cloudState) => {
-        if (!cloudState && isCloudLoadedRef.current) {
-          syncStateToCloud(optimisticState);
+      const cloudSavePromise = saveTransactionInCloud(targetFriendId, savedTx, optimisticState).then(
+        (cloudState) => {
+          if (!cloudState && isCloudLoadedRef.current) {
+            syncStateToCloud(optimisticState);
+          }
         }
-      });
+      );
+      setEditingTransaction(null);
+      triggerHaptic('success');
+      return Promise.race([
+        cloudSavePromise,
+        new Promise<void>((resolve) => window.setTimeout(resolve, 700)),
+      ]);
     }
 
     setEditingTransaction(null);
     triggerHaptic('success');
+    return Promise.resolve();
   };
 
   // Delete transaction with mutual deletion approval flow
@@ -1015,14 +1024,48 @@ export function App() {
     applyTxUpdate((txs) => [settleTx, ...txs], useTargetedEndpoint);
 
     if (useTargetedEndpoint) {
-      saveTransactionInCloud(targetFriendId, settleTx, optimisticState).then((cloudState) => {
+      const cloudSavePromise = saveTransactionInCloud(
+        targetFriendId,
+        settleTx,
+        optimisticState
+      ).then((cloudState) => {
         if (!cloudState && isCloudLoadedRef.current) {
           syncStateToCloud(optimisticState);
         }
       });
+      triggerConfetti();
+      triggerHaptic('success');
+      return Promise.race([
+        cloudSavePromise,
+        new Promise<void>((resolve) => window.setTimeout(resolve, 700)),
+      ]);
     }
 
     triggerConfetti();
+    triggerHaptic('success');
+    return Promise.resolve();
+  };
+
+  // Manual cloud sync triggered from TopBar Atlas Sync button
+  const handleManualSync = async () => {
+    const health = await checkDatabaseHealth();
+    setDbStatus(health.connected ? 'connected' : 'disconnected');
+    if (!health.connected) {
+      throw new Error('Database disconnected');
+    }
+
+    const currentSnapshot = getCloudSnapshotKey(state);
+    if (isCloudSyncBusy() || currentSnapshot !== lastCloudSnapshotRef.current) {
+      const pushed = await pushStateToCloudNow(state);
+      if (!pushed) throw new Error('Cloud push failed');
+      lastCloudSnapshotRef.current = currentSnapshot;
+      return;
+    }
+
+    const cloudState = await fetchCloudState();
+    if (cloudState) {
+      setState((prev) => applyPulledCloudState(prev, cloudState));
+    }
     triggerHaptic('success');
   };
 
@@ -1519,6 +1562,7 @@ export function App() {
           }
           theme={state.theme}
           dbStatus={dbStatus}
+          onSyncNow={handleManualSync}
           hasUnreadNotifications={state.transactions.some((t) => !acknowledgedNotifications.includes(t.id))}
         />
 

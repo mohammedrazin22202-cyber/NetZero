@@ -15,12 +15,13 @@ import {
 } from 'lucide-react';
 import { HoldToConfirmButton } from './HoldToConfirmButton';
 import { MagneticButton } from './MagneticButton';
+import { ActionProgressButton, ActionProgressStatus } from './ActionProgressButton';
 
 interface AddTransactionModalProps {
   isOpen: boolean;
   onClose: () => void;
   state: AppState;
-  onSave: (tx: Omit<Transaction, 'id' | 'createdAt'>) => void;
+  onSave: (tx: Omit<Transaction, 'id' | 'createdAt'>) => void | Promise<void>;
   onDelete?: (id: string) => void;
   editingTransaction?: Transaction | null;
   initialSplitType?: SplitType;
@@ -78,6 +79,7 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
   const [newItemTitle, setNewItemTitle] = useState('');
   const [newItemAmount, setNewItemAmount] = useState('');
   const [newItemAssigned, setNewItemAssigned] = useState<'active_user' | 'friend' | 'shared'>('shared');
+  const [saveStatus, setSaveStatus] = useState<ActionProgressStatus>('idle');
 
   // Close on Escape key
   useEffect(() => {
@@ -92,6 +94,7 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
   // Sync state when modal opens or editingTransaction changes
   useEffect(() => {
     if (!isOpen) return;
+    setSaveStatus('idle');
 
     if (editingTransaction) {
       const isLoanTx = Boolean(
@@ -272,33 +275,47 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
   const isSubmitDisabled =
     !title.trim() || totalAmount <= 0 || isNaN(totalAmount) || isCustomInvalid;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isSubmitDisabled) return;
+    if (isSubmitDisabled || saveStatus === 'loading') return;
 
+    setSaveStatus('loading');
     triggerHaptic('success');
     const beneficiaryId = payerId === activeUser.id ? friend.id : activeUser.id;
     const roundedTotal = Math.round(totalAmount * 100) / 100;
     const roundedOwed = Math.round(calculatedOwed * 100) / 100;
 
-    onSave({
-      title: title.trim() || (isLoan ? 'Cash Loan' : 'Expense'),
-      amount: roundedTotal,
-      paidBy: payerId,
-      payerOwedAmount: roundedOwed,
-      beneficiaryId,
-      splitType: isLoan
-        ? (payerId === activeUser.id ? 'you_paid_full' : 'friend_paid_full')
-        : (entryMode === 'itemized' ? 'custom' : splitType),
-      category: isLoan ? 'loan' : category,
-      date,
-      note: note.trim(),
-      receiptUrl,
-      items: !isLoan && items.length > 0 ? items : undefined,
-      isLoan,
-      type: isLoan ? 'loan' : 'expense',
-    });
-    onClose();
+    try {
+      await Promise.all([
+        Promise.resolve(
+          onSave({
+            title: title.trim() || (isLoan ? 'Cash Loan' : 'Expense'),
+            amount: roundedTotal,
+            paidBy: payerId,
+            payerOwedAmount: roundedOwed,
+            beneficiaryId,
+            splitType: isLoan
+              ? (payerId === activeUser.id ? 'you_paid_full' : 'friend_paid_full')
+              : (entryMode === 'itemized' ? 'custom' : splitType),
+            category: isLoan ? 'loan' : category,
+            date,
+            note: note.trim(),
+            receiptUrl,
+            items: !isLoan && items.length > 0 ? items : undefined,
+            isLoan,
+            type: isLoan ? 'loan' : 'expense',
+          })
+        ),
+        new Promise((resolve) => window.setTimeout(resolve, 260)),
+      ]);
+      setSaveStatus('success');
+      window.setTimeout(() => {
+        setSaveStatus('idle');
+        onClose();
+      }, 220);
+    } catch {
+      setSaveStatus('error');
+    }
   };
 
   return (
@@ -921,12 +938,18 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
             >
               Cancel
             </MagneticButton>
-            <MagneticButton
+            <ActionProgressButton
               type="submit"
               form="add-transaction-form"
+              status={saveStatus}
+              loadingLabel="Saving..."
+              successLabel="Saved!"
+              errorLabel="Failed"
               disabled={isSubmitDisabled}
               magneticStrength={0.24}
               magneticMaxOffset={6}
+              progressFillClassName="bg-white/25"
+              progressBarClassName="bg-slate-950/40"
               className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 disabled:opacity-50 disabled:cursor-not-allowed text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition-all active:scale-95"
             >
               <Check className="w-4 h-4" />
@@ -939,7 +962,7 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
                   ? 'Record Cash Loan'
                   : 'Record Transaction'}
               </span>
-            </MagneticButton>
+            </ActionProgressButton>
           </div>
         </div>
       </div>
