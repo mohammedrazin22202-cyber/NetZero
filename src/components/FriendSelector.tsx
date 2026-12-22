@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { AppState, UserProfile } from '../types';
 import { calculateBalance, formatMoney } from '../utils/formatters';
 import { triggerHaptic } from '../utils/haptics';
+import { OriginMenu } from './OriginMenu';
 import { Users, Plus, Check, ChevronDown, UserPlus, X } from 'lucide-react';
 
 interface FriendSelectorProps {
@@ -24,6 +25,7 @@ export const FriendSelector: React.FC<FriendSelectorProps> = ({
   const [newUpi, setNewUpi] = useState('');
   const [newPaypal, setNewPaypal] = useState('');
   const [newVenmo, setNewVenmo] = useState('');
+  const triggerWrapRef = useRef<HTMLDivElement>(null);
 
   const currentFriend = state.user2;
 
@@ -55,7 +57,7 @@ export const FriendSelector: React.FC<FriendSelectorProps> = ({
   };
 
   return (
-    <div className="relative">
+    <div className="relative" ref={triggerWrapRef}>
       {/* Current Friend Badge / Selector Button */}
       <button
         type="button"
@@ -70,18 +72,19 @@ export const FriendSelector: React.FC<FriendSelectorProps> = ({
         <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
-      {/* Dropdown Menu */}
-      {isOpen && (
-        <>
-          <div
-            className="fixed inset-0 z-40"
-            onClick={() => {
-              setIsOpen(false);
-              setIsAdding(false);
-            }}
-          />
-
-          <div className="absolute left-0 mt-2 w-72 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150">
+      {/* Origin-Aware Dropdown Menu */}
+      <OriginMenu
+        isOpen={isOpen}
+        onClose={() => {
+          setIsOpen(false);
+          setIsAdding(false);
+        }}
+        anchorRef={triggerWrapRef}
+        preferredPlacement="bottom-start"
+        role="menu"
+        ariaLabel="Friends Ledger Menu"
+        className="w-72 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-2"
+      >
             {!isAdding ? (
               <div className="space-y-1">
                 <div className="px-3 py-2 flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">
@@ -256,9 +259,7 @@ export const FriendSelector: React.FC<FriendSelectorProps> = ({
                 </div>
               </form>
             )}
-          </div>
-        </>
-      )}
+      </OriginMenu>
     </div>
   );
 };

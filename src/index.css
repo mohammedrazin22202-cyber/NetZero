@@ -442,6 +442,24 @@ html:not(.dark) .skeleton-shimmer {
   .animate-handoffReveal {
     animation: none;
   }
+  .animate-origin-menu {
+    animation: none !important;
+  }
+}
+
+@keyframes originMenuIn {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--origin-shift-x, 0px), var(--origin-shift-y, -6px), 0) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-origin-menu {
+  animation: originMenuIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .animate-fadeIn {

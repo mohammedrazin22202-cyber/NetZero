@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import { AppState, Category } from '../../types';
 import { CHART_OPTIONS, ChartType } from './chartTypes';
 import { PieChartDonut } from './PieChartDonut';
@@ -13,6 +13,7 @@ import { WaterfallBalanceChart } from './WaterfallBalanceChart';
 import { ScatterBubbleChart } from './ScatterBubbleChart';
 import { triggerHaptic } from '../../utils/haptics';
 import { getLocalDateString, resolveActiveUsers } from '../../utils/formatters';
+import { OriginMenu } from '../OriginMenu';
 import { ChevronDown, Check, Filter, BarChart } from 'lucide-react';
 
 interface InteractiveChartsHubProps {
@@ -24,17 +25,6 @@ export const InteractiveChartsHub: React.FC<InteractiveChartsHubProps> = ({ stat
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [timeframe, setTimeframe] = useState<'all' | 'month' | '30days'>('all');
   const dropdownRef = useRef<HTMLDivElement>(null);
-
-  // Close dropdown on click outside
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setIsDropdownOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
 
   const { activeUser, friend } = resolveActiveUsers(state);
 
@@ -204,59 +194,68 @@ export const InteractiveChartsHub: React.FC<InteractiveChartsHubProps> = ({ stat
             </div>
           </button>
 
-          {/* Scroll Down Menu (With custom scrollbar and 10 rich options) */}
-          {isDropdownOpen && (
-            <div className="absolute left-0 right-0 top-full mt-2 z-30 max-h-80 overflow-y-auto p-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-2xl shadow-2xl backdrop-blur-xl animate-in fade-in slide-in-from-top-2 duration-150 divide-y divide-slate-100 dark:divide-slate-800">
-              <div className="p-2 text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider flex items-center justify-between">
-                <span>10 Available Chart Visualizations</span>
-                <span>Scroll to browse ↓</span>
-              </div>
-              <div className="space-y-1 pt-1">
-                {CHART_OPTIONS.map((opt) => {
-                  const isSelected = opt.id === selectedChart;
-                  const Icon = opt.icon;
-
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => handleSelectChart(opt.id)}
-                      className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left transition-all ${
-                        isSelected
-                          ? 'bg-cyan-500/10 dark:bg-cyan-500/15 border border-cyan-500/30 text-cyan-600 dark:text-cyan-400 font-bold'
-                          : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <div
-                          className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-                            isSelected
-                              ? 'bg-cyan-500 text-slate-950 font-bold'
-                              : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
-                          }`}
-                        >
-                          <Icon className="w-3.5 h-3.5" />
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs">{opt.title}</span>
-                            <span className="text-[9px] font-normal px-1 rounded bg-slate-200/60 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
-                              {opt.badge}
-                            </span>
-                          </div>
-                          <p className="text-[10px] text-slate-400 dark:text-slate-500 font-normal line-clamp-1">
-                            {opt.description}
-                          </p>
-                        </div>
-                      </div>
-
-                      {isSelected && <Check className="w-4 h-4 text-cyan-500 shrink-0 ml-2" />}
-                    </button>
-                  );
-                })}
-              </div>
+          {/* Origin-Aware Scroll Down Menu (With custom scrollbar and 10 rich options) */}
+          <OriginMenu
+            isOpen={isDropdownOpen}
+            onClose={() => setIsDropdownOpen(false)}
+            anchorRef={dropdownRef}
+            preferredPlacement="bottom-start"
+            matchTriggerWidth
+            role="listbox"
+            ariaLabel="Chart Visualizations"
+            className="max-h-80 overflow-y-auto p-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-2xl shadow-2xl backdrop-blur-xl divide-y divide-slate-100 dark:divide-slate-800"
+          >
+            <div className="p-2 text-[10px] uppercase font-bold text-slate-400 dark:text-slate-500 tracking-wider flex items-center justify-between">
+              <span>10 Available Chart Visualizations</span>
+              <span>Scroll to browse ↓</span>
             </div>
-          )}
+            <div className="space-y-1 pt-1">
+              {CHART_OPTIONS.map((opt) => {
+                const isSelected = opt.id === selectedChart;
+                const Icon = opt.icon;
+
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    role="option"
+                    aria-selected={isSelected}
+                    onClick={() => handleSelectChart(opt.id)}
+                    className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left transition-all ${
+                      isSelected
+                        ? 'bg-cyan-500/10 dark:bg-cyan-500/15 border border-cyan-500/30 text-cyan-600 dark:text-cyan-400 font-bold'
+                        : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <div
+                        className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                          isSelected
+                            ? 'bg-cyan-500 text-slate-950 font-bold'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                        }`}
+                      >
+                        <Icon className="w-3.5 h-3.5" />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs">{opt.title}</span>
+                          <span className="text-[9px] font-normal px-1 rounded bg-slate-200/60 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                            {opt.badge}
+                          </span>
+                        </div>
+                        <p className="text-[10px] text-slate-400 dark:text-slate-500 font-normal line-clamp-1">
+                          {opt.description}
+                        </p>
+                      </div>
+                    </div>
+
+                    {isSelected && <Check className="w-4 h-4 text-cyan-500 shrink-0 ml-2" />}
+                  </button>
+                );
+              })}
+            </div>
+          </OriginMenu>
         </div>
       </div>
 

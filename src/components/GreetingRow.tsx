@@ -1,7 +1,8 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { Calendar, ChevronDown, Check } from 'lucide-react';
 import { triggerHaptic } from '../utils/haptics';
 import { MagneticButton } from './MagneticButton';
+import { OriginMenu } from './OriginMenu';
 
 interface GreetingRowProps {
   userName: string;
@@ -24,25 +25,6 @@ export const GreetingRow: React.FC<GreetingRowProps> = ({
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen]);
 
   const handleSelect = (periodId: string) => {
     triggerHaptic('light');
@@ -93,38 +75,44 @@ export const GreetingRow: React.FC<GreetingRowProps> = ({
           />
         </MagneticButton>
 
-        {/* Dropdown Menu */}
-        {isOpen && (
-          <div className="absolute right-0 top-full mt-2 w-48 rounded-2xl bg-white/98 dark:bg-[#140b27]/95 backdrop-blur-2xl border border-purple-200/80 dark:border-purple-500/40 p-1.5 shadow-[0_12px_36px_rgba(192,132,252,0.2),0_4px_16px_rgba(251,146,60,0.1)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.85),0_0_20px_rgba(168,85,247,0.25)] z-50 animate-scaleIn origin-top-right">
-            <div className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-purple-100 dark:border-purple-500/20 mb-1">
-              Select Timeframe
-            </div>
-            <div className="flex flex-col gap-0.5" role="listbox">
-              {PERIOD_OPTIONS.map((opt) => {
-                const isSelected = selectedPeriod === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    role="option"
-                    aria-selected={isSelected}
-                    onClick={() => handleSelect(opt.id)}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all ${
-                      isSelected
-                        ? 'bg-[#e0f2fe] text-[#0284c7] font-semibold border border-[#bae6fd] dark:bg-purple-900/50 dark:text-cyan-300 dark:border-purple-500/40 shadow-[0_0_10px_rgba(56,189,248,0.2)] dark:shadow-[0_0_10px_rgba(0,240,255,0.15)]'
-                        : 'text-slate-700 hover:text-slate-900 hover:bg-purple-50/80 dark:text-slate-300 dark:hover:text-white dark:hover:bg-white/5 border border-transparent'
-                    }`}
-                  >
-                    <span>{opt.label}</span>
-                    {isSelected && (
-                      <Check className="w-3.5 h-3.5 text-[#0284c7] dark:text-cyan-400 stroke-[2.5]" />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+        {/* Origin-Aware Dropdown Menu */}
+        <OriginMenu
+          isOpen={isOpen}
+          onClose={() => setIsOpen(false)}
+          anchorRef={dropdownRef}
+          preferredPlacement="bottom-end"
+          role="listbox"
+          ariaLabel="Select Timeframe"
+          className="w-48 rounded-2xl bg-white/98 dark:bg-[#140b27]/95 backdrop-blur-2xl border border-purple-200/80 dark:border-purple-500/40 p-1.5 shadow-[0_12px_36px_rgba(192,132,252,0.2),0_4px_16px_rgba(251,146,60,0.1)] dark:shadow-[0_12px_36px_rgba(0,0,0,0.85),0_0_20px_rgba(168,85,247,0.25)]"
+        >
+          <div className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-purple-100 dark:border-purple-500/20 mb-1">
+            Select Timeframe
           </div>
-        )}
+          <div className="flex flex-col gap-0.5">
+            {PERIOD_OPTIONS.map((opt) => {
+              const isSelected = selectedPeriod === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  role="option"
+                  aria-selected={isSelected}
+                  onClick={() => handleSelect(opt.id)}
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all ${
+                    isSelected
+                      ? 'bg-[#e0f2fe] text-[#0284c7] font-semibold border border-[#bae6fd] dark:bg-purple-900/50 dark:text-cyan-300 dark:border-purple-500/40 shadow-[0_0_10px_rgba(56,189,248,0.2)] dark:shadow-[0_0_10px_rgba(0,240,255,0.15)]'
+                      : 'text-slate-700 hover:text-slate-900 hover:bg-purple-50/80 dark:text-slate-300 dark:hover:text-white dark:hover:bg-white/5 border border-transparent'
+                  }`}
+                >
+                  <span>{opt.label}</span>
+                  {isSelected && (
+                    <Check className="w-3.5 h-3.5 text-[#0284c7] dark:text-cyan-400 stroke-[2.5]" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </OriginMenu>
       </div>
     </div>
   );

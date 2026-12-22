@@ -1,6 +1,7 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef } from 'react';
 import { Bell, Sparkles, CheckCircle2, Check, CheckCheck } from 'lucide-react';
 import { Transaction, UserProfile, Currency } from '../types';
+import { OriginMenu } from './OriginMenu';
 
 interface NotificationPopoverProps {
   isOpen: boolean;
@@ -25,31 +26,8 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
   onAcknowledge,
   onAcknowledgeAll,
 }) => {
-  const popoverRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleOutside = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (anchorRef?.current && anchorRef.current.contains(target)) {
-        return;
-      }
-      if (popoverRef.current && !popoverRef.current.contains(target)) {
-        onClose();
-      }
-    };
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-
-    if (isOpen) {
-      document.addEventListener('mousedown', handleOutside);
-      document.addEventListener('keydown', handleKeyDown);
-    }
-    return () => {
-      document.removeEventListener('mousedown', handleOutside);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose, anchorRef]);
+  const fallbackAnchorRef = useRef<HTMLDivElement>(null);
+  const resolvedAnchorRef = anchorRef ?? fallbackAnchorRef;
 
   if (!isOpen) return null;
 
@@ -61,9 +39,14 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
   const recentTxs = activeTxs.slice(0, 5);
 
   return (
-    <div
-      ref={popoverRef}
-      className="absolute right-0 top-full mt-2 z-50 w-80 sm:w-96 rounded-2xl bg-white/95 dark:bg-[#140d25]/95 backdrop-blur-2xl border border-purple-200 dark:border-purple-500/30 p-4 shadow-[0_12px_36px_rgba(192,132,252,0.25)] dark:shadow-[0_0_30px_rgba(168,85,247,0.3)] animate-fadeIn select-none text-slate-900 dark:text-white"
+    <OriginMenu
+      isOpen={isOpen}
+      onClose={onClose}
+      anchorRef={resolvedAnchorRef}
+      preferredPlacement="bottom-end"
+      role="dialog"
+      ariaLabel="Activity and Notifications"
+      className="w-80 sm:w-96 rounded-2xl bg-white/95 dark:bg-[#140d25]/95 backdrop-blur-2xl border border-purple-200 dark:border-purple-500/30 p-4 shadow-[0_12px_36px_rgba(192,132,252,0.25)] dark:shadow-[0_0_30px_rgba(168,85,247,0.3)] select-none text-slate-900 dark:text-white"
     >
       <div className="flex items-center justify-between pb-3 border-b border-purple-100 dark:border-purple-500/20 mb-3">
         <h4 className="text-sm font-bold flex items-center gap-2">
@@ -154,6 +137,6 @@ export const NotificationPopover: React.FC<NotificationPopoverProps> = ({
           </div>
         )}
       </div>
-    </div>
+    </OriginMenu>
   );
 };

@@ -1532,10 +1532,12 @@ export function App() {
         {/* Top Header Bar */}
         <TopBar
           currentUser={activeUser}
+          activePartner={activePartner}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
           onOpenNotifications={() => setIsNotificationsOpen((prev) => !prev)}
           onToggleTheme={handleToggleTheme}
+          onTogglePerspective={handleTogglePerspective}
           onOpenProfile={() => {
             setSettingsSection('profiles');
             setIsSettingsOpen(true);
@@ -1545,6 +1547,11 @@ export function App() {
             setSettingsSection('security');
             setIsSettingsOpen(true);
           }}
+          onOpenBackupSettings={() => {
+            setSettingsSection('data');
+            setIsSettingsOpen(true);
+          }}
+          onOpenShortcuts={() => setIsShortcutsOpen(true)}
           onOpenMobileMenu={() => setIsMobileSidebarOpen(true)}
           notificationAnchorRef={notificationAnchorRef}
           notificationsPopover={
