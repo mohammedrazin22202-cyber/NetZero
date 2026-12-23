@@ -1535,6 +1535,14 @@ export function App() {
           activePartner={activePartner}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
+          transactions={state.transactions}
+          friends={state.friends}
+          currency={state.currency}
+          onSelectFriend={handleSelectFriend}
+          onSelectTransaction={(tx) => {
+            setEditingTransaction(tx);
+            setIsAddOpen(true);
+          }}
           onOpenNotifications={() => setIsNotificationsOpen((prev) => !prev)}
           onToggleTheme={handleToggleTheme}
           onTogglePerspective={handleTogglePerspective}

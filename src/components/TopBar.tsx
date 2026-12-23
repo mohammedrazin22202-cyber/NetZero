@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Search,
   Bell,
@@ -13,8 +13,13 @@ import {
   ArrowLeftRight,
   Database,
   Keyboard,
+  Users,
+  Receipt,
+  Sparkles,
 } from 'lucide-react';
-import { UserProfile } from '../types';
+import { Currency, Transaction, UserProfile } from '../types';
+import { CATEGORIES } from '../utils/categories';
+import { formatDate, formatMoney } from '../utils/formatters';
 import { useThemeSquash } from '../hooks/useThemeSquash';
 import { triggerHaptic } from '../utils/haptics';
 import { MagneticButton } from './MagneticButton';
@@ -26,6 +31,11 @@ interface TopBarProps {
   activePartner?: UserProfile;
   searchQuery: string;
   onSearchChange: (query: string) => void;
+  transactions?: Transaction[];
+  friends?: UserProfile[];
+  currency?: Currency;
+  onSelectFriend?: (friendId: string) => void;
+  onSelectTransaction?: (tx: Transaction) => void;
   onOpenNotifications?: () => void;
   onToggleTheme?: () => void;
   onTogglePerspective?: () => void;
@@ -48,6 +58,11 @@ export const TopBar: React.FC<TopBarProps> = ({
   activePartner,
   searchQuery,
   onSearchChange,
+  transactions = [],
+  friends = [],
+  currency,
+  onSelectFriend,
+  onSelectTransaction,
   onOpenNotifications,
   onToggleTheme,
   onTogglePerspective,
@@ -66,9 +81,64 @@ export const TopBar: React.FC<TopBarProps> = ({
 }) => {
   const { squashCount, buttonSquashClass, iconSquashClass } = useThemeSquash(theme);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
+  const [isSearchExpanded, setIsSearchExpanded] = useState(false);
+  const [isSearchResultsOpen, setIsSearchResultsOpen] = useState(false);
   const profileAnchorRef = useRef<HTMLDivElement>(null);
+  const searchAnchorRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   const partnerFirstName = activePartner?.name?.split(' ')[0] || 'Friend';
+  const effectiveSearchExpanded = isSearchExpanded || Boolean(searchQuery.trim());
+
+  useEffect(() => {
+    if (!effectiveSearchExpanded) {
+      setIsSearchResultsOpen(false);
+    }
+  }, [effectiveSearchExpanded]);
+
+  const quickChips = [
+    { label: 'Food', query: 'food', emoji: '🍔' },
+    { label: 'Loans', query: 'loan', emoji: '🤝' },
+    { label: 'Transport', query: 'transport', emoji: '🚕' },
+    { label: 'Settled', query: 'settlement', emoji: '✅' },
+  ];
+
+  const matchingFriends = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    return friends.filter((f) => f.name.toLowerCase().includes(q)).slice(0, 3);
+  }, [friends, searchQuery]);
+
+  const matchingTransactions = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    return transactions
+      .filter(
+        (tx) =>
+          tx.title.toLowerCase().includes(q) ||
+          tx.category.toLowerCase().includes(q) ||
+          (tx.note && tx.note.toLowerCase().includes(q)) ||
+          tx.amount.toString().includes(q)
+      )
+      .slice(0, 5);
+  }, [transactions, searchQuery]);
+
+  const handleExpandSearch = () => {
+    triggerHaptic('light');
+    setIsSearchExpanded(true);
+    setIsSearchResultsOpen(true);
+    window.requestAnimationFrame(() => {
+      searchInputRef.current?.focus();
+    });
+  };
+
+  const handleCollapseSearch = () => {
+    triggerHaptic('light');
+    onSearchChange('');
+    setIsSearchResultsOpen(false);
+    setIsSearchExpanded(false);
+    searchInputRef.current?.blur();
+  };
 
   const runMenuAction = (action?: () => void) => {
     triggerHaptic('light');
@@ -78,7 +148,11 @@ export const TopBar: React.FC<TopBarProps> = ({
 
   return (
     <header className="w-full flex items-center justify-between gap-2.5 sm:gap-4 py-2 select-none print:hidden relative z-30">
-      <div className="flex items-center gap-2.5 flex-1 min-w-0 max-w-[460px]">
+      <div
+        className={`flex items-center gap-2.5 flex-1 min-w-0 transition-[max-width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          effectiveSearchExpanded ? 'max-w-full sm:max-w-[560px]' : 'max-w-full sm:max-w-[270px]'
+        }`}
+      >
         {onOpenMobileMenu && (
           <MagneticButton
             type="button"
@@ -86,35 +160,104 @@ export const TopBar: React.FC<TopBarProps> = ({
             magneticStrength={0.32}
             magneticMaxOffset={6}
             aria-label="Open navigation menu"
-            className="lg:hidden w-10 h-10 shrink-0 rounded-full bg-white dark:bg-[#150d27]/90 border border-purple-200 dark:border-purple-500/30 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:border-[#38bdf8] dark:hover:border-purple-400/60 shadow-sm transition-all active:scale-95"
+            className={`lg:hidden w-10 h-10 shrink-0 rounded-full bg-white dark:bg-[#150d27]/90 border border-purple-200 dark:border-purple-500/30 flex items-center justify-center text-slate-700 dark:text-slate-200 hover:border-[#38bdf8] dark:hover:border-purple-400/60 shadow-sm transition-all active:scale-95 ${
+              effectiveSearchExpanded ? 'hidden sm:flex' : 'flex'
+            }`}
           >
             <Menu className="w-4 h-4 stroke-[2.2]" />
           </MagneticButton>
         )}
 
-        {/* Search Input Container */}
-        <div className="relative flex-1 min-w-0">
+        {/* Expandable Search Input Container */}
+        <div
+          ref={searchAnchorRef}
+          className={`relative min-w-0 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+            effectiveSearchExpanded ? 'flex-1 w-full' : 'w-10 sm:w-full'
+          }`}
+        >
           <div className="relative flex items-center w-full">
-            <div className="absolute left-3.5 sm:left-4 text-slate-400 pointer-events-none flex items-center">
-              <Search className="w-4 h-4 stroke-[2]" />
-            </div>
+            <button
+              type="button"
+              onClick={handleExpandSearch}
+              aria-label="Expand search"
+              className={`absolute left-0 top-0 h-10 w-10 flex items-center justify-center rounded-full z-10 transition-colors ${
+                effectiveSearchExpanded
+                  ? 'text-[#0284c7] dark:text-cyan-400 pointer-events-none'
+                  : 'text-slate-500 dark:text-slate-400 hover:text-[#0284c7] dark:hover:text-cyan-400 cursor-pointer sm:pointer-events-none'
+              }`}
+            >
+              <Search className="w-4 h-4 stroke-[2.2]" />
+            </button>
 
             <input
+              ref={searchInputRef}
               id="topbar-global-search"
               type="text"
               value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search expenses, notes, categories..."
-              className="w-full h-10 pl-10 sm:pl-11 pr-9 sm:pr-20 rounded-full bg-white/95 dark:bg-[#130b22]/90 border border-purple-200 dark:border-purple-500/30 text-slate-900 dark:text-white text-xs sm:text-sm placeholder:text-slate-400 focus:outline-none focus:border-[#38bdf8] dark:focus:border-purple-400 focus:ring-1 focus:ring-[#38bdf8]/50 dark:focus:ring-purple-400/50 shadow-[0_2px_10px_rgba(56,189,248,0.08)] dark:shadow-[0_0_15px_rgba(168,85,247,0.12)] transition-all"
+              onFocus={() => {
+                setIsSearchExpanded(true);
+                setIsSearchResultsOpen(true);
+              }}
+              onBlur={() => {
+                if (!searchQuery.trim() && !isSearchResultsOpen) {
+                  setIsSearchExpanded(false);
+                }
+              }}
+              onChange={(e) => {
+                onSearchChange(e.target.value);
+                setIsSearchExpanded(true);
+                setIsSearchResultsOpen(true);
+              }}
+              placeholder={
+                effectiveSearchExpanded
+                  ? 'Search expenses, friends, notes, categories...'
+                  : 'Search...'
+              }
+              aria-expanded={effectiveSearchExpanded}
+              className={`w-full h-10 rounded-full bg-white/95 dark:bg-[#130b22]/90 border text-slate-900 dark:text-white text-xs sm:text-sm placeholder:text-slate-400 focus:outline-none transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+                effectiveSearchExpanded
+                  ? 'pl-10 pr-20 border-[#38bdf8] dark:border-cyan-400/70 ring-2 ring-[#38bdf8]/25 dark:ring-cyan-400/20 shadow-[0_6px_22px_rgba(56,189,248,0.18)] dark:shadow-[0_0_22px_rgba(0,240,255,0.18)] cursor-text'
+                  : 'pl-10 pr-0 sm:pr-16 border-purple-200 dark:border-purple-500/30 shadow-[0_2px_10px_rgba(56,189,248,0.08)] dark:shadow-[0_0_15px_rgba(168,85,247,0.12)] placeholder:opacity-0 sm:placeholder:opacity-100 cursor-pointer sm:cursor-text'
+              }`}
             />
 
-            <div className="absolute right-3 flex items-center gap-1">
+            <div
+              className={`absolute right-2.5 flex items-center gap-1 ${
+                effectiveSearchExpanded ? 'flex' : 'hidden sm:flex'
+              }`}
+            >
               {searchQuery ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic('light');
+                      onSearchChange('');
+                      searchInputRef.current?.focus();
+                    }}
+                    aria-label="Clear search"
+                    title="Clear search"
+                    className="p-1 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-purple-100/60 dark:hover:bg-white/10 transition-colors"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCollapseSearch}
+                    aria-label="Collapse search"
+                    title="Close search"
+                    className="px-1.5 py-0.5 rounded-md text-[10px] font-semibold text-slate-500 dark:text-slate-400 bg-purple-50 dark:bg-white/5 border border-purple-200 dark:border-white/10 hover:text-slate-900 dark:hover:text-white transition-colors"
+                  >
+                    Done
+                  </button>
+                </>
+              ) : effectiveSearchExpanded ? (
                 <button
                   type="button"
-                  onClick={() => onSearchChange('')}
-                  aria-label="Clear search"
-                  className="p-1 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-white transition-colors"
+                  onClick={handleCollapseSearch}
+                  aria-label="Collapse search"
+                  title="Collapse search (Esc)"
+                  className="p-1 rounded-full text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-purple-100/60 dark:hover:bg-white/10 transition-colors"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -125,11 +268,143 @@ export const TopBar: React.FC<TopBarProps> = ({
               )}
             </div>
           </div>
+
+          {/* Origin-Aware Live Search Results & Quick Filters */}
+          <OriginMenu
+            isOpen={isSearchResultsOpen && effectiveSearchExpanded}
+            onClose={() => {
+              setIsSearchResultsOpen(false);
+              if (!searchQuery.trim()) {
+                setIsSearchExpanded(false);
+                searchInputRef.current?.blur();
+              }
+            }}
+            anchorRef={searchAnchorRef}
+            preferredPlacement="bottom-start"
+            matchTriggerWidth
+            role="dialog"
+            ariaLabel="Search Results and Quick Filters"
+            className="rounded-2xl bg-white/98 dark:bg-[#140b27]/95 backdrop-blur-2xl border border-purple-200/90 dark:border-purple-500/40 p-2.5 shadow-[0_16px_42px_rgba(56,189,248,0.18),0_4px_16px_rgba(168,85,247,0.12)] dark:shadow-[0_16px_42px_rgba(0,0,0,0.85),0_0_24px_rgba(0,240,255,0.2)] select-none text-slate-900 dark:text-white max-h-80 overflow-y-auto"
+          >
+            {!searchQuery.trim() ? (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between px-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-1">
+                    <Sparkles className="w-3 h-3 text-[#0284c7] dark:text-cyan-400" />
+                    Quick Filters
+                  </span>
+                  <span className="text-[10px] text-slate-400">Type to search ledger</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {quickChips.map((chip) => (
+                    <button
+                      key={chip.query}
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic('light');
+                        onSearchChange(chip.query);
+                        searchInputRef.current?.focus();
+                      }}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-purple-50/80 dark:bg-white/5 hover:bg-[#e0f2fe] dark:hover:bg-purple-900/40 border border-purple-200/70 dark:border-purple-500/30 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors"
+                    >
+                      <span>{chip.emoji}</span>
+                      <span>{chip.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : matchingFriends.length === 0 && matchingTransactions.length === 0 ? (
+              <div className="py-5 text-center text-xs text-slate-500 dark:text-slate-400">
+                No matches for &ldquo;{searchQuery.trim()}&rdquo;
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {matchingFriends.length > 0 && (
+                  <div>
+                    <div className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-1">
+                      <Users className="w-3 h-3 text-purple-500" />
+                      <span>Friends</span>
+                    </div>
+                    <div className="space-y-0.5">
+                      {matchingFriends.map((f) => (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={() => {
+                            triggerHaptic('light');
+                            onSelectFriend?.(f.id);
+                            setIsSearchResultsOpen(false);
+                          }}
+                          className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-purple-50 dark:hover:bg-white/5 text-left transition-colors"
+                        >
+                          <span className="flex items-center gap-2 text-xs font-semibold">
+                            <span className="w-6 h-6 rounded-full bg-purple-100 dark:bg-purple-900/70 flex items-center justify-center text-[11px] font-bold">
+                              {f.name.charAt(0).toUpperCase()}
+                            </span>
+                            <span>{f.name}</span>
+                          </span>
+                          <span className="text-[10px] font-semibold text-[#0284c7] dark:text-cyan-400">
+                            Switch ledger →
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {matchingTransactions.length > 0 && (
+                  <div>
+                    <div className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-1">
+                      <Receipt className="w-3 h-3 text-[#0284c7] dark:text-cyan-400" />
+                      <span>Transactions ({matchingTransactions.length})</span>
+                    </div>
+                    <div className="space-y-0.5">
+                      {matchingTransactions.map((tx) => {
+                        const cat = CATEGORIES[tx.category] || CATEGORIES.other;
+                        return (
+                          <button
+                            key={tx.id}
+                            type="button"
+                            onClick={() => {
+                              triggerHaptic('light');
+                              onSelectTransaction?.(tx);
+                              setIsSearchResultsOpen(false);
+                            }}
+                            className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl hover:bg-purple-50 dark:hover:bg-white/5 text-left transition-colors"
+                          >
+                            <span className="flex items-center gap-2 min-w-0">
+                              <span className="text-sm shrink-0">{cat.emoji}</span>
+                              <span className="min-w-0">
+                                <span className="block text-xs font-bold truncate">{tx.title}</span>
+                                <span className="block text-[10px] text-slate-400 truncate">
+                                  {formatDate(tx.date)}
+                                  {tx.note ? ` • ${tx.note}` : ''}
+                                </span>
+                              </span>
+                            </span>
+                            {currency && (
+                              <span className="text-xs font-bold text-[#0284c7] dark:text-cyan-300 shrink-0">
+                                {formatMoney(tx.amount, currency)}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </OriginMenu>
         </div>
       </div>
 
       {/* Right Icons: Notifications, Theme Toggle, Profile */}
-      <div className="flex items-center gap-2.5">
+      <div
+        className={`items-center gap-2.5 ${
+          effectiveSearchExpanded ? 'hidden sm:flex' : 'flex'
+        }`}
+      >
         {/* MongoDB Cloud Status & Manual Sync Button */}
         {dbStatus === 'connected' && (
           <ActionProgressButton
