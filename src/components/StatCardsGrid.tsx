@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowUpRight, ArrowDownRight, Check, FileText } from 'lucide-react';
 import { Currency } from '../types';
+import { VelocityTiltCard } from './VelocityTiltCard';
 
 interface StatCardsGridProps {
   lentAmount?: number;
@@ -35,7 +36,9 @@ export const StatCardsGrid: React.FC<StatCardsGridProps> = ({
   return (
     <div className="grid grid-cols-2 gap-3 select-none min-h-[195px] h-full">
       {/* 1. You Lent */}
-      <div 
+      <VelocityTiltCard
+        maxTilt={6}
+        velocityScale={2.8}
         role="button"
         tabIndex={0}
         aria-label={`You Lent ${currency.symbol}${lentAmount.toFixed(2)}`}
@@ -54,10 +57,12 @@ export const StatCardsGrid: React.FC<StatCardsGridProps> = ({
             {currency.symbol}{lentAmount.toFixed(2)}
           </span>
         </div>
-      </div>
+      </VelocityTiltCard>
 
       {/* 2. Settled */}
-      <div 
+      <VelocityTiltCard
+        maxTilt={6}
+        velocityScale={2.8}
         role="button"
         tabIndex={0}
         aria-label={`Settled Total ${currency.symbol}${settledAmount.toFixed(2)}`}
@@ -76,10 +81,12 @@ export const StatCardsGrid: React.FC<StatCardsGridProps> = ({
             {currency.symbol}{settledAmount.toFixed(2)}
           </span>
         </div>
-      </div>
+      </VelocityTiltCard>
 
       {/* 3. You Borrowed */}
-      <div 
+      <VelocityTiltCard
+        maxTilt={6}
+        velocityScale={2.8}
         role="button"
         tabIndex={0}
         aria-label={`You Borrowed ${currency.symbol}${borrowedAmount.toFixed(2)}`}
@@ -98,10 +105,12 @@ export const StatCardsGrid: React.FC<StatCardsGridProps> = ({
             {currency.symbol}{borrowedAmount.toFixed(2)}
           </span>
         </div>
-      </div>
+      </VelocityTiltCard>
 
       {/* 4. Transactions */}
-      <div 
+      <VelocityTiltCard
+        maxTilt={6}
+        velocityScale={2.8}
         role="button"
         tabIndex={0}
         aria-label={`View ${transactionCount} Transactions`}
@@ -120,7 +129,7 @@ export const StatCardsGrid: React.FC<StatCardsGridProps> = ({
             {transactionCount}
           </span>
         </div>
-      </div>
+      </VelocityTiltCard>
     </div>
   );
 };

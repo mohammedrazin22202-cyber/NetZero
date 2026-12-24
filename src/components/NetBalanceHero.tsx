@@ -2,6 +2,7 @@ import React from 'react';
 import { Info, ArrowUpRight, ArrowDownRight, Share2, Check } from 'lucide-react';
 import { Currency } from '../types';
 import { MagneticButton } from './MagneticButton';
+import { VelocityTiltCard } from './VelocityTiltCard';
 
 interface NetBalanceHeroProps {
   netBalance: number;
@@ -24,7 +25,12 @@ export const NetBalanceHero: React.FC<NetBalanceHeroProps> = ({
   const formattedAmount = `${currency.symbol}${Math.abs(netBalance).toFixed(2)}`;
 
   return (
-    <div className="relative w-full min-h-[195px] h-full overflow-hidden neon-hero-card p-6 flex flex-col justify-between select-none">
+    <VelocityTiltCard
+      maxTilt={7}
+      velocityScale={3.6}
+      scaleOnHover={1.012}
+      className="w-full min-h-[195px] h-full neon-hero-card p-6 flex flex-col justify-between select-none"
+    >
       {/* Background Ambient Radial Lighting */}
       <div 
         className="absolute -right-8 -top-8 w-48 h-48 rounded-full blur-3xl pointer-events-none transition-all duration-500"
@@ -218,6 +224,6 @@ export const NetBalanceHero: React.FC<NetBalanceHeroProps> = ({
           </svg>
         </div>
       </div>
-    </div>
+    </VelocityTiltCard>
   );
 };
