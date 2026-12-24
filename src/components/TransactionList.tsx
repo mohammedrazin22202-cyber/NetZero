@@ -4,6 +4,7 @@ import { CATEGORIES } from '../utils/categories';
 import { formatDate, formatMoney, resolveActiveUsers } from '../utils/formatters';
 import { Search, Edit2, Trash2, ArrowUpRight, ArrowDownLeft, CheckCircle2, X, Camera } from 'lucide-react';
 import { HoldToConfirmButton } from './HoldToConfirmButton';
+import { LiquidHeartButton } from './LiquidHeartButton';
 
 interface TransactionListProps {
   state: AppState;
@@ -11,6 +12,7 @@ interface TransactionListProps {
   onEdit: (tx: Transaction) => void;
   onDelete: (id: string) => void;
   onAddNew: () => void;
+  onToggleLike?: (id: string) => void;
 }
 
 export const TransactionList: React.FC<TransactionListProps> = ({
@@ -19,6 +21,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({
   onEdit,
   onDelete,
   onAddNew,
+  onToggleLike,
 }) => {
   const [searchTerm, setSearchTerm] = useState(externalSearchQuery);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -377,25 +380,44 @@ export const TransactionList: React.FC<TransactionListProps> = ({
                   </div>
 
                   {/* Actions Dropdown / Buttons */}
-                  <div className="flex items-center gap-1 opacity-80 sm:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
-                    {!isSettlement && (
-                      <button
-                        onClick={() => onEdit(tx)}
-                        title="Edit transaction"
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700/80 transition-colors"
+                  <div className="flex items-center gap-1.5">
+                    {onToggleLike && (
+                      <div
+                        className={
+                          tx.isLiked
+                            ? 'opacity-100'
+                            : 'opacity-80 sm:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity'
+                        }
                       >
-                        <Edit2 className="w-3.5 h-3.5" />
-                      </button>
+                        <LiquidHeartButton
+                          size="sm"
+                          isLiked={Boolean(tx.isLiked)}
+                          onToggle={() => onToggleLike(tx.id)}
+                          ariaLabel={`Appreciate ${tx.title}`}
+                          title={tx.isLiked ? 'Remove appreciation' : 'Appreciate transaction'}
+                        />
+                      </div>
                     )}
-                    <HoldToConfirmButton
-                      variant="icon"
-                      onConfirm={() => onDelete(tx.id)}
-                      title="Hold to delete transaction"
-                      hintText="Hold to delete"
-                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </HoldToConfirmButton>
+                    <div className="flex items-center gap-1 opacity-80 sm:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
+                      {!isSettlement && (
+                        <button
+                          onClick={() => onEdit(tx)}
+                          title="Edit transaction"
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700/80 transition-colors"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                      <HoldToConfirmButton
+                        variant="icon"
+                        onConfirm={() => onDelete(tx.id)}
+                        title="Hold to delete transaction"
+                        hintText="Hold to delete"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </HoldToConfirmButton>
+                    </div>
                   </div>
                 </div>
               </div>

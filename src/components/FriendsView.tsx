@@ -2,6 +2,8 @@ import React from 'react';
 import { UserPlus, CheckCircle2, Share2, ArrowRight, UserCheck, Trash2 } from 'lucide-react';
 import { HoldToConfirmButton } from './HoldToConfirmButton';
 import { MagneticButton } from './MagneticButton';
+import { VelocityTiltCard } from './VelocityTiltCard';
+import { LiquidHeartButton } from './LiquidHeartButton';
 import { AppState } from '../types';
 import { calculateBalance, formatMoney } from '../utils/formatters';
 
@@ -11,6 +13,7 @@ interface FriendsViewProps {
   onSelectFriend: (friendId: string) => void;
   onAddFriend: () => void;
   onDeleteFriend: (friendId: string) => void;
+  onToggleFavoriteFriend?: (friendId: string) => void;
   onOpenSettle: (friendId: string) => void;
   onOpenShare: (friendId: string) => void;
   onViewTransactions: (friendId: string) => void;
@@ -23,15 +26,19 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
   onSelectFriend,
   onAddFriend,
   onDeleteFriend,
+  onToggleFavoriteFriend,
   onOpenSettle,
   onOpenShare,
   onViewTransactions,
   onBackToDashboard,
 }) => {
   const q = searchQuery.trim().toLowerCase();
-  const visibleFriends = q
+  const filteredFriends = q
     ? state.friends.filter((f) => f.name.toLowerCase().includes(q))
     : state.friends;
+  const visibleFriends = [...filteredFriends].sort(
+    (a, b) => Number(Boolean(b.isFavorite)) - Number(Boolean(a.isFavorite))
+  );
   return (
     <div className="w-full max-w-4xl mx-auto py-4 animate-fadeIn select-none text-slate-900 dark:text-white">
       {/* Header */}
@@ -79,8 +86,11 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
           const isPositive = balance.netBalance > 0.005;
 
           return (
-            <div
+            <VelocityTiltCard
               key={friend.id}
+              maxTilt={6}
+              velocityScale={2.8}
+              scaleOnHover={1.01}
               className={`rounded-3xl p-5 border transition-all ${
                 isActive
                   ? 'neon-glass-card border-purple-400/80 dark:border-purple-400 ring-1 ring-purple-400/40 shadow-lg'
@@ -108,20 +118,31 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                   </div>
                 </div>
 
-                {isActive ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
-                    <UserCheck className="w-3 h-3" />
-                    Active Ledger
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => onSelectFriend(friend.id)}
-                    className="text-xs font-semibold text-[#0284c7] dark:text-cyan-400 hover:underline px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-white/5 transition-colors"
-                  >
-                    Switch to this ledger &rarr;
-                  </button>
-                )}
+                <div className="flex items-center gap-2 shrink-0">
+                  {onToggleFavoriteFriend && (
+                    <LiquidHeartButton
+                      size="sm"
+                      isLiked={Boolean(friend.isFavorite)}
+                      onToggle={() => onToggleFavoriteFriend(friend.id)}
+                      ariaLabel={`Favorite ${friend.name}`}
+                      title={friend.isFavorite ? `Unfavorite ${friend.name}` : `Favorite ${friend.name}`}
+                    />
+                  )}
+                  {isActive ? (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold">
+                      <UserCheck className="w-3 h-3" />
+                      Active Ledger
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => onSelectFriend(friend.id)}
+                      className="text-xs font-semibold text-[#0284c7] dark:text-cyan-400 hover:underline px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-white/5 transition-colors"
+                    >
+                      Switch to this ledger &rarr;
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* Balance Box */}
@@ -194,7 +215,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
                   <Trash2 className="w-3.5 h-3.5" />
                 </HoldToConfirmButton>
               </div>
-            </div>
+            </VelocityTiltCard>
           );
         })}
       </div>

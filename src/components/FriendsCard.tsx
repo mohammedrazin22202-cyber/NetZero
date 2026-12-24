@@ -2,6 +2,8 @@ import React from 'react';
 import { ArrowRight, ChevronRight, Plus } from 'lucide-react';
 import { UserProfile, Currency } from '../types';
 import { MagneticButton } from './MagneticButton';
+import { VelocityTiltCard } from './VelocityTiltCard';
+import { LiquidHeartButton } from './LiquidHeartButton';
 
 interface FriendsCardProps {
   friend: UserProfile;
@@ -12,6 +14,7 @@ interface FriendsCardProps {
   onViewAll?: () => void;
   onSelectFriend?: (friendId: string) => void;
   onAddFriend?: () => void;
+  onToggleFavoriteFriend?: (friendId: string) => void;
 }
 
 export const FriendsCard: React.FC<FriendsCardProps> = ({
@@ -23,6 +26,7 @@ export const FriendsCard: React.FC<FriendsCardProps> = ({
   onViewAll,
   onSelectFriend,
   onAddFriend,
+  onToggleFavoriteFriend,
 }) => {
   const isZero = Math.abs(netBalance) < 0.005;
   const isOwed = netBalance > 0.005;
@@ -31,7 +35,12 @@ export const FriendsCard: React.FC<FriendsCardProps> = ({
   const statusText = isZero ? 'Settled up' : isOwed ? 'Owes you' : 'You owe';
 
   return (
-    <div className="neon-glass-card rounded-3xl p-5 select-none flex flex-col justify-between min-h-[215px]">
+    <VelocityTiltCard
+      maxTilt={5.5}
+      velocityScale={2.6}
+      scaleOnHover={1.008}
+      className="neon-glass-card rounded-3xl p-5 select-none flex flex-col justify-between min-h-[215px]"
+    >
       {/* Header */}
       <div className="flex items-center justify-between mb-2">
         <h3 className="text-base font-semibold text-slate-900 dark:text-white">
@@ -69,7 +78,7 @@ export const FriendsCard: React.FC<FriendsCardProps> = ({
           </div>
         </div>
 
-        {/* Right: Amount & Chevron */}
+        {/* Right: Amount, Liquid Heart & Chevron */}
         <div className="flex items-center gap-2 shrink-0">
           <div className="flex flex-col items-end">
             <span className={`text-base font-bold tracking-tight ${
@@ -85,6 +94,15 @@ export const FriendsCard: React.FC<FriendsCardProps> = ({
               {statusText}
             </span>
           </div>
+          {onToggleFavoriteFriend && (
+            <LiquidHeartButton
+              size="sm"
+              isLiked={Boolean(friend.isFavorite)}
+              onToggle={() => onToggleFavoriteFriend(friend.id)}
+              ariaLabel={`Favorite ${friend.name}`}
+              title={friend.isFavorite ? `Unfavorite ${friend.name}` : `Favorite ${friend.name}`}
+            />
+          )}
           <ChevronRight className="w-4 h-4 text-slate-400 dark:text-slate-500 group-hover:text-slate-900 dark:group-hover:text-white transition-colors" />
         </div>
       </div>
@@ -101,6 +119,6 @@ export const FriendsCard: React.FC<FriendsCardProps> = ({
           <span>Add Friend</span>
         </MagneticButton>
       </div>
-    </div>
+    </VelocityTiltCard>
   );
 };

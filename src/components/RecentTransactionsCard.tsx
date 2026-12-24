@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowRight, Utensils, Clapperboard, Car, Receipt, Coffee, ShoppingBag, Trash2, HandCoins, CheckCircle2 } from 'lucide-react';
 import { Transaction, Currency, UserProfile } from '../types';
 import { HoldToConfirmButton } from './HoldToConfirmButton';
+import { LiquidHeartButton } from './LiquidHeartButton';
 
 interface RecentTransactionsCardProps {
   transactions: Transaction[];
@@ -11,6 +12,7 @@ interface RecentTransactionsCardProps {
   onViewAll?: () => void;
   onSelectTransaction?: (tx: Transaction) => void;
   onDeleteTransaction?: (id: string) => void;
+  onToggleLikeTransaction?: (id: string) => void;
 }
 
 export const RecentTransactionsCard: React.FC<RecentTransactionsCardProps> = ({
@@ -21,6 +23,7 @@ export const RecentTransactionsCard: React.FC<RecentTransactionsCardProps> = ({
   onViewAll,
   onSelectTransaction,
   onDeleteTransaction,
+  onToggleLikeTransaction,
 }) => {
   const recent = transactions.slice(0, 3);
 
@@ -207,6 +210,16 @@ export const RecentTransactionsCard: React.FC<RecentTransactionsCardProps> = ({
                   }`}>
                     {currency.symbol}{tx.amount.toFixed(2)}
                   </span>
+
+                  {onToggleLikeTransaction && (
+                    <LiquidHeartButton
+                      size="sm"
+                      isLiked={Boolean(tx.isLiked)}
+                      onToggle={() => onToggleLikeTransaction(tx.id)}
+                      ariaLabel={`Appreciate ${tx.title}`}
+                      title={tx.isLiked ? 'Remove appreciation' : 'Appreciate transaction'}
+                    />
+                  )}
 
                   {onDeleteTransaction && (
                     <HoldToConfirmButton

@@ -782,6 +782,53 @@ export function App() {
     triggerHaptic('success');
   };
 
+  // Toggle favorite status on a friend (persisted in state & cloud)
+  const handleToggleFavoriteFriend = (friendId: string) => {
+    setState((prev) => {
+      const updatedFriends = (prev.friends || []).map((f) =>
+        f.id === friendId ? { ...f, isFavorite: !f.isFavorite } : f
+      );
+      const updatedUser2 =
+        prev.user2.id === friendId
+          ? { ...prev.user2, isFavorite: !prev.user2.isFavorite }
+          : prev.user2;
+      return {
+        ...prev,
+        friends: updatedFriends,
+        user2: updatedUser2,
+      };
+    });
+  };
+
+  // Toggle Liquid Heart appreciation on a transaction
+  const handleToggleLikeTransaction = (txId: string) => {
+    const targetTx = state.transactions.find((t) => t.id === txId);
+    if (!targetTx) return;
+    const nextTx: Transaction = { ...targetTx, isLiked: !targetTx.isLiked };
+    const targetFriendId = state.selectedFriendId || activePartner.id;
+    const useTargeted = !isCloudSyncBusy();
+    const transform = (txs: Transaction[]) => txs.map((t) => (t.id === txId ? nextTx : t));
+    const optimisticTxs = transform(state.transactions);
+    const optimisticState: AppState = {
+      ...state,
+      transactions: optimisticTxs,
+      friendTransactions: {
+        ...state.friendTransactions,
+        [targetFriendId]: optimisticTxs,
+      },
+    };
+
+    applyTxUpdate(transform, useTargeted);
+
+    if (useTargeted) {
+      saveTransactionInCloud(targetFriendId, nextTx, optimisticState).then((cloudState) => {
+        if (!cloudState && isCloudLoadedRef.current) {
+          syncStateToCloud(optimisticState);
+        }
+      });
+    }
+  };
+
   // Monthly Budget update
   const handleUpdateBudget = (friendId: string, budget: number) => {
     setState((prev) => ({
@@ -1664,6 +1711,7 @@ export function App() {
                     setIsAddOpen(true);
                   }}
                   onDeleteTransaction={handleDeleteTransaction}
+                  onToggleLikeTransaction={handleToggleLikeTransaction}
                 />
               </div>
 
@@ -1706,6 +1754,7 @@ export function App() {
                   onViewAll={() => navigateWithHandoff('friends')}
                   onSelectFriend={(id) => handleSelectFriend(id)}
                   onAddFriend={() => setIsAddFriendOpen(true)}
+                  onToggleFavoriteFriend={handleToggleFavoriteFriend}
                 />
               </div>
             </div>
@@ -1747,6 +1796,7 @@ export function App() {
               }}
               onDelete={handleDeleteTransaction}
               onAddNew={() => handleOpenAddWithPreset('equal_split')}
+              onToggleLike={handleToggleLikeTransaction}
             />
           </div>
         ) : activeNav === 'analytics' ? (
@@ -1777,6 +1827,7 @@ export function App() {
               onSelectFriend={handleSelectFriend}
               onAddFriend={() => setIsAddFriendOpen(true)}
               onDeleteFriend={handleDeleteFriend}
+              onToggleFavoriteFriend={handleToggleFavoriteFriend}
               onOpenSettle={(id) => {
                 handleSelectFriend(id);
                 setIsSettleOpen(true);
