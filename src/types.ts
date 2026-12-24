@@ -15,6 +15,7 @@ export interface UserProfile {
   upiId?: string;
   paypalUser?: string;
   venmoUser?: string;
+  isFavorite?: boolean;
 }
 
 export type TransactionApprovalStatus =
@@ -72,6 +73,7 @@ export interface Transaction {
   deletionStatus?: 'pending_deletion';
   deletionRequestedBy?: string; // User ID who initiated deletion request
   deletionRespondentId?: string; // User ID who must approve deletion
+  isLiked?: boolean;
 }
 
 export interface RecurringExpense {

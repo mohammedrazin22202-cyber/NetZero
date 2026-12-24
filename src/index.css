@@ -462,6 +462,99 @@ html:not(.dark) .skeleton-shimmer {
   animation: originMenuIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* Velocity Tilt Card + Specular Sheen */
+.velocity-tilt-card {
+  will-change: transform;
+  transform-style: preserve-3d;
+}
+
+.velocity-tilt-sheen {
+  background: radial-gradient(
+    420px circle at var(--tilt-sheen-x, 50%) var(--tilt-sheen-y, 50%),
+    rgba(255, 255, 255, 0.42),
+    rgba(56, 189, 248, 0.14) 35%,
+    transparent 68%
+  );
+  opacity: var(--tilt-sheen-opacity, 0);
+  transition: opacity 0.2s ease;
+  mix-blend-mode: overlay;
+}
+
+html.dark .velocity-tilt-sheen {
+  background: radial-gradient(
+    440px circle at var(--tilt-sheen-x, 50%) var(--tilt-sheen-y, 50%),
+    rgba(0, 240, 255, 0.24),
+    rgba(168, 85, 247, 0.14) 38%,
+    transparent 70%
+  );
+  mix-blend-mode: screen;
+}
+
+/* Liquid Heart Animations */
+@keyframes liquidWaveSlide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-24px); }
+}
+
+@keyframes liquidHeartPop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.34); }
+  65% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+
+@keyframes liquidHeartRing {
+  0% { transform: scale(0.7); opacity: 0.9; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+
+@keyframes liquidBubbleRise {
+  0% { transform: translateY(4px); opacity: 0; }
+  35% { opacity: 0.7; }
+  100% { transform: translateY(-6px); opacity: 0; }
+}
+
+.liquid-wave-front {
+  animation: liquidWaveSlide 2.2s linear infinite;
+}
+
+.liquid-wave-back {
+  animation: liquidWaveSlide 3.1s linear infinite reverse;
+}
+
+.liquid-heart-pop {
+  animation: liquidHeartPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.liquid-heart-ring {
+  animation: liquidHeartRing 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.liquid-bubble-a {
+  animation: liquidBubbleRise 1.9s ease-in-out infinite;
+}
+
+.liquid-bubble-b {
+  animation: liquidBubbleRise 2.4s ease-in-out 0.6s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .velocity-tilt-card {
+    transform: none !important;
+  }
+  .velocity-tilt-sheen {
+    display: none;
+  }
+  .liquid-wave-front,
+  .liquid-wave-back,
+  .liquid-heart-pop,
+  .liquid-heart-ring,
+  .liquid-bubble-a,
+  .liquid-bubble-b {
+    animation: none !important;
+  }
+}
+
 .animate-fadeIn {
   animation: fadeIn 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
