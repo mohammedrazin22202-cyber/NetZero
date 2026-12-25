@@ -397,6 +397,63 @@ html:not(.dark) .ambient-neon-bg {
   }
 }
 
+/* Floating Ambient Orbs */
+@keyframes orbFloatA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(26px, -32px, 0) scale(1.06);
+  }
+  66% {
+    transform: translate3d(-18px, 22px, 0) scale(0.95);
+  }
+}
+
+@keyframes orbFloatB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  30% {
+    transform: translate3d(-30px, 24px, 0) scale(0.94);
+  }
+  65% {
+    transform: translate3d(22px, -26px, 0) scale(1.05);
+  }
+}
+
+@keyframes orbFloatC {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  25% {
+    transform: translate3d(20px, 28px, 0) scale(1.04);
+  }
+  55% {
+    transform: translate3d(-26px, -16px, 0) scale(0.96);
+  }
+  80% {
+    transform: translate3d(12px, -24px, 0) scale(1.02);
+  }
+}
+
+.floating-orb {
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+}
+
+.animate-orb-a {
+  animation: orbFloatA var(--orb-duration, 18s) ease-in-out var(--orb-delay, 0s) infinite;
+}
+
+.animate-orb-b {
+  animation: orbFloatB var(--orb-duration, 21s) ease-in-out var(--orb-delay, 0s) infinite;
+}
+
+.animate-orb-c {
+  animation: orbFloatC var(--orb-duration, 24s) ease-in-out var(--orb-delay, 0s) infinite;
+}
+
 .skeleton-shimmer {
   background: linear-gradient(
     110deg,
@@ -443,6 +500,9 @@ html:not(.dark) .skeleton-shimmer {
     animation: none;
   }
   .animate-origin-menu {
+    animation: none !important;
+  }
+  .floating-orb {
     animation: none !important;
   }
 }
