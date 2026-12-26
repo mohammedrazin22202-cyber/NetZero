@@ -5,6 +5,7 @@ import { stripBestieSuffix } from '../utils/storage';
 import { Delete, Lock, ShieldAlert, Clock } from 'lucide-react';
 import { MagneticButton } from './MagneticButton';
 import { FloatingOrbs } from './AmbientNeonBackground';
+import { LoginFloatingCards } from './FloatingUICards';
 
 interface PinLoginScreenProps {
   currentUser: UserProfile;
@@ -101,6 +102,7 @@ export const PinLoginScreen: React.FC<PinLoginScreenProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-xl animate-fadeIn select-none overflow-hidden text-slate-900 dark:text-white">
       <FloatingOrbs theme="dark" />
+      <LoginFloatingCards />
       <div
         className={`relative z-10 w-full max-w-sm rounded-3xl p-6 sm:p-8 bg-white/95 dark:bg-[#130b22]/95 border border-purple-200 dark:border-purple-500/30 shadow-[0_20px_50px_rgba(168,85,247,0.25)] flex flex-col items-center text-center transition-transform duration-150 ${
           shake ? 'animate-shake' : ''

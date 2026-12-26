@@ -33,6 +33,8 @@ import { RecentTransactionsCard } from './components/RecentTransactionsCard';
 import { SpendingOverviewCard } from './components/SpendingOverviewCard';
 import { ThisMonthCard } from './components/ThisMonthCard';
 import { FriendsCard } from './components/FriendsCard';
+import { LogoMarquee } from './components/LogoMarquee';
+import { DashboardFloatingCards } from './components/FloatingUICards';
 
 // Modals & Interactive Views
 import { AddTransactionModal } from './components/AddTransactionModal';
@@ -1757,6 +1759,29 @@ export function App() {
                   onToggleFavoriteFriend={handleToggleFavoriteFriend}
                 />
               </div>
+            </div>
+
+            {/* Floating UI Insight Cards + Logo Marquee */}
+            <div className="flex flex-col gap-4 max-w-[1360px] mt-1">
+              <DashboardFloatingCards
+                netBalance={displayNetBalance}
+                currency={state.currency}
+                activePartnerName={activePartner.name}
+                topCategory={categoryStats[0]}
+                thisMonthSpent={thisMonthSpend}
+                lastMonthSpent={lastMonthSpend}
+                onSettleClick={() => setIsSettleOpen(true)}
+                onCategoryClick={() => {
+                  const topName = categoryStats[0]?.name;
+                  const matched = topName
+                    ? Object.values(CATEGORIES).find((c) => c.label === topName)
+                    : undefined;
+                  setSelectedCategoryFilter(matched ? matched.id : 'all');
+                  navigateWithHandoff('categories');
+                }}
+                onAnalyticsClick={() => navigateWithHandoff('analytics')}
+              />
+              <LogoMarquee />
             </div>
           </div>
         ) : activeNav === 'transactions' ? (

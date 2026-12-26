@@ -454,6 +454,80 @@ html:not(.dark) .ambient-neon-bg {
   animation: orbFloatC var(--orb-duration, 24s) ease-in-out var(--orb-delay, 0s) infinite;
 }
 
+/* Logo Marquee */
+@keyframes marqueeScroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.logo-marquee-track {
+  width: max-content;
+  will-change: transform;
+  animation: marqueeScroll var(--marquee-duration, 34s) linear infinite;
+}
+
+.logo-marquee-viewport:hover .logo-marquee-track {
+  animation-play-state: paused;
+}
+
+.logo-marquee-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+}
+
+/* Floating UI Cards */
+@keyframes uiCardFloatA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(var(--ui-tilt, 0deg));
+  }
+  50% {
+    transform: translate3d(0, -8px, 0) rotate(calc(var(--ui-tilt, 0deg) * -0.5));
+  }
+}
+
+@keyframes uiCardFloatB {
+  0%, 100% {
+    transform: translate3d(0, 2px, 0) rotate(var(--ui-tilt, 0deg));
+  }
+  50% {
+    transform: translate3d(0, -7px, 0) rotate(calc(var(--ui-tilt, 0deg) * -0.6));
+  }
+}
+
+@keyframes uiCardFloatC {
+  0%, 100% {
+    transform: translate3d(0, -3px, 0) rotate(var(--ui-tilt, 0deg));
+  }
+  50% {
+    transform: translate3d(0, 6px, 0) rotate(calc(var(--ui-tilt, 0deg) * -0.4));
+  }
+}
+
+.floating-ui-card {
+  will-change: transform;
+  transform: translate3d(0, 0, 0) rotate(var(--ui-tilt, 0deg));
+}
+
+.floating-ui-card:hover {
+  animation-play-state: paused;
+}
+
+.animate-ui-card-a {
+  animation: uiCardFloatA var(--ui-float-duration, 8s) ease-in-out var(--ui-float-delay, 0s) infinite;
+}
+
+.animate-ui-card-b {
+  animation: uiCardFloatB var(--ui-float-duration, 9.5s) ease-in-out var(--ui-float-delay, 0s) infinite;
+}
+
+.animate-ui-card-c {
+  animation: uiCardFloatC var(--ui-float-duration, 10.5s) ease-in-out var(--ui-float-delay, 0s) infinite;
+}
+
 .skeleton-shimmer {
   background: linear-gradient(
     110deg,
@@ -504,6 +578,13 @@ html:not(.dark) .skeleton-shimmer {
   }
   .floating-orb {
     animation: none !important;
+  }
+  .logo-marquee-track {
+    animation: none !important;
+  }
+  .floating-ui-card {
+    animation: none !important;
+    transform: none !important;
   }
 }
 
